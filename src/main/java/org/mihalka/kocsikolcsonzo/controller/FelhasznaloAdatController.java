@@ -1,0 +1,47 @@
+package org.mihalka.kocsikolcsonzo.controller;
+
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatLetrehozasDTO;
+import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatListazoDto;
+import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatModositasDto;
+import org.mihalka.kocsikolcsonzo.model.dto.KedvencAutoModositasDto;
+import org.mihalka.kocsikolcsonzo.service.FelhasznaloAdatService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/felhasznalo_adat")
+@AllArgsConstructor
+public class FelhasznaloAdatController {
+    private final FelhasznaloAdatService felhasznaloAdatService;
+
+
+    @PostMapping("/keszites")
+    public ResponseEntity<Void> felhasznaloKeszitese(@Valid @RequestBody FelhasznaloAdatLetrehozasDTO dto){
+        felhasznaloAdatService.felhasznaloAdatLetrehozas(dto);
+        return new ResponseEntity<>(HttpStatus.CREATED);
+    }
+
+    @GetMapping("/listazas")
+    public ResponseEntity<List<FelhasznaloAdatListazoDto>> felhasznalokListazasa(){
+return ResponseEntity.ok( felhasznaloAdatService.felhasznaloAdatListazo());
+    }
+
+    @DeleteMapping("/torles/{id}")
+    public ResponseEntity<Void> felhasznaloAdatTorles(@PathVariable Long id){
+        felhasznaloAdatService.felhasznaloAdatTorles(id);
+        return ResponseEntity.noContent().build();
+    }
+    @PutMapping("/modositas/{id}")
+    public ResponseEntity<Void> felhasznaloAdatModositas(@PathVariable Long id, @Valid @RequestBody FelhasznaloAdatModositasDto dto){
+        felhasznaloAdatService.felhasznaloAdatModositas(id,dto);
+        return ResponseEntity.noContent().build();
+    }
+
+
+}

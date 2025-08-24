@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/kocsi
+    username: root
+    password: test1234
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  application:
+    name: kocsikolcsonzo
+
+flyway:
+  enabled: true
+  url: jdbc:mysql://localhost:3306/kocsi
+  user: root
+  password: test1234
+
+app:
+  jwt:
+    secret: my-secret-key
+    expirationMs: 3600000
+    refreshExpirationMs: 86400000

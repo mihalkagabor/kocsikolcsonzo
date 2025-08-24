@@ -1,0 +1,67 @@
+package org.mihalka.kocsikolcsonzo.service;
+
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatLetrehozasDTO;
+import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatListazoDto;
+import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatModositasDto;
+import org.mihalka.kocsikolcsonzo.model.entity.FelhasznaloAdatai;
+import org.mihalka.kocsikolcsonzo.model.enums.FelhasznaloTipusa;
+import org.mihalka.kocsikolcsonzo.repository.FelhasznaloAdatokRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@Transactional
+public class FelhasznaloAdatService {
+
+    private final FelhasznaloAdatokRepository felhasznaloAdatokRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Autowired
+    public FelhasznaloAdatService(FelhasznaloAdatokRepository felhasználóiAdatokRepository, PasswordEncoder passwordEncoder) {
+        this.felhasznaloAdatokRepository = felhasználóiAdatokRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    public void felhasznaloAdatLetrehozas(FelhasznaloAdatLetrehozasDTO dto){
+        FelhasznaloAdatai felhasznalo = new FelhasznaloAdatai(dto);
+        felhasznalo.setFelhasznaloNev(passwordEncoder.encode(dto.getFelhasznaloNev()));
+        felhasznalo.setJelszo(passwordEncoder.encode(dto.getJelszo()));
+        felhasznaloAdatokRepository.save(felhasznalo);
+    }
+
+    public List<FelhasznaloAdatListazoDto> felhasznaloAdatListazo (){
+        return felhasznaloAdatokRepository.findAll().stream()
+                .sorted(Comparator.comparing(FelhasznaloAdatai::getTeljesNév))
+                .map(FelhasznaloAdatListazoDto::new)
+                .collect(Collectors.toList());
+    }
+
+    public void felhasznaloAdatTorles(Long id){
+        if(!felhasznaloAdatokRepository.existsById(id)){
+            throw new EntityNotFoundException("Nem található ilyen Id: " +id);
+        }
+        felhasznaloAdatokRepository.deleteById(id);
+    }
+
+    public void felhasznaloAdatModositas(Long id, FelhasznaloAdatModositasDto dto){
+        FelhasznaloAdatai felhasznaloAdat = felhasznaloAdatokRepository.findById(id)
+                .orElseThrow(()->new EntityNotFoundException("nincs ilyen id-jú felhasználó"));
+
+        if(dto.getFelhasznaloNev() !=null) felhasznaloAdat.setFelhasznaloNev(dto.getFelhasznaloNev());
+        if(dto.getFelhasznaloTipusa() !=null) felhasznaloAdat.setFelhasznaloTipusa(dto.getFelhasznaloTipusa());
+        if(dto.getTeljesNév() !=null) felhasznaloAdat.setTeljesNév(dto.getTeljesNév());
+        if(dto.getAktívE() !=null) felhasznaloAdat.setAktívE(dto.getAktívE());
+
+        felhasznaloAdatokRepository.save(felhasznaloAdat);
+    }
+
+
+
+}

@@ -1,0 +1,61 @@
+package org.mihalka.kocsikolcsonzo.model.entity;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.validator.constraints.br.CPF;
+import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatLetrehozasDTO;
+import org.mihalka.kocsikolcsonzo.model.enums.FelhasznaloTipusa;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Getter
+@Setter
+@Table(name="felhasznalo_adatai")
+@NoArgsConstructor
+public class FelhasznaloAdatai {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name="felhasznalo_id")
+    private Long felhasznaloID;
+
+    @NotBlank(message = "Nem lehet üres a felhasználó név mező")
+    @Column(name = "felhasznalo_nev")
+    private String felhasznaloNev;
+
+    @NotNull(message = "Nem lehet üres a felhasználó típusa")
+    @Column(name = "felhasznalo_tipusa")
+    @Enumerated(EnumType.STRING)
+    private FelhasznaloTipusa felhasznaloTipusa;
+
+    @NotBlank(message = "Nem lehet üres a teljes név mező")
+    @Column(name = "teljes_nev")
+    private String teljesNév;
+
+    @NotBlank(message = "Nem lehet üres a teljes név mező")
+    @Column(name = "jelszo")
+    private String jelszo;
+
+    @NotNull(message = "Nem lehet üres az aktív-e státusz jelző")
+    @Column(name = "aktiv_e")
+    private Boolean aktívE;
+
+    @OneToMany(mappedBy ="felhasznaloAdatai", cascade = CascadeType.ALL,orphanRemoval = true)
+    private List<KedvencAutoTabla> kedvencAuto=new ArrayList<>();
+
+    public FelhasznaloAdatai(FelhasznaloAdatLetrehozasDTO dto){
+        this.felhasznaloNev= dto.getFelhasznaloNev();
+        this.felhasznaloTipusa=FelhasznaloTipusa.USER;
+        this.teljesNév= dto.getTeljesNév();
+        this.aktívE=true;
+        this.jelszo=dto.getJelszo();
+    }
+
+
+}
