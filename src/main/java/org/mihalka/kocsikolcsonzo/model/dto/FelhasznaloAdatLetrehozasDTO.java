@@ -18,7 +18,7 @@ public class FelhasznaloAdatLetrehozasDTO {
     private String jelszo;
 
     @NotBlank(message = "Nem lehet üres a teljes név mező")
-    private String teljesNév;
+    private String teljesNev;
 
     @NotNull(message = "Nem lehet üres az aktív-e státusz jelző")
     private Boolean aktivE;

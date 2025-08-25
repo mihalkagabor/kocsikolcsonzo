@@ -6,7 +6,6 @@ import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatLetrehozasDTO;
 import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatListazoDto;
 import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatModositasDto;
 import org.mihalka.kocsikolcsonzo.model.entity.FelhasznaloAdatai;
-import org.mihalka.kocsikolcsonzo.model.enums.FelhasznaloTipusa;
 import org.mihalka.kocsikolcsonzo.repository.FelhasznaloAdatokRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -57,7 +56,7 @@ public class FelhasznaloAdatService {
         if(dto.getFelhasznaloNev() !=null) felhasznaloAdat.setFelhasznaloNev(dto.getFelhasznaloNev());
         if(dto.getFelhasznaloTipusa() !=null) felhasznaloAdat.setFelhasznaloTipusa(dto.getFelhasznaloTipusa());
         if(dto.getTeljesNév() !=null) felhasznaloAdat.setTeljesNév(dto.getTeljesNév());
-        if(dto.getAktívE() !=null) felhasznaloAdat.setAktívE(dto.getAktívE());
+        if(dto.getAktívE() !=null) felhasznaloAdat.setAktivE(dto.getAktívE());
 
         felhasznaloAdatokRepository.save(felhasznaloAdat);
     }

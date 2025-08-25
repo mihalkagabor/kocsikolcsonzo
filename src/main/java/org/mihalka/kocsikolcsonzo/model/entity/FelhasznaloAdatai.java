@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.validator.constraints.br.CPF;
 import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatLetrehozasDTO;
 import org.mihalka.kocsikolcsonzo.model.enums.FelhasznaloTipusa;
 
@@ -44,16 +43,19 @@ public class FelhasznaloAdatai {
 
     @NotNull(message = "Nem lehet üres az aktív-e státusz jelző")
     @Column(name = "aktiv_e")
-    private Boolean aktívE;
+    private Boolean aktivE;
 
     @OneToMany(mappedBy ="felhasznaloAdatai", cascade = CascadeType.ALL,orphanRemoval = true)
     private List<KedvencAutoTabla> kedvencAuto=new ArrayList<>();
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<RefreshTokenEntity> refreshToken = new ArrayList<>();
+
     public FelhasznaloAdatai(FelhasznaloAdatLetrehozasDTO dto){
         this.felhasznaloNev= dto.getFelhasznaloNev();
         this.felhasznaloTipusa=FelhasznaloTipusa.USER;
-        this.teljesNév= dto.getTeljesNév();
-        this.aktívE=true;
+        this.teljesNév= dto.getTeljesNev();
+        this.aktivE =true;
         this.jelszo=dto.getJelszo();
     }
 
