@@ -2,7 +2,9 @@ package org.mihalka.kocsikolcsonzo.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.mihalka.kocsikolcsonzo.service.AuthService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -27,11 +29,18 @@ public class AuthController {
      * @return ResponseEntity<Map<String,String>> accessToken és refreshToken
      */
     @PostMapping("/login")
-    public ResponseEntity<Map<String,String>> login(@RequestBody Map<String,String> loginRequest) {
+    public ResponseEntity<?> login(@RequestBody Map<String,String> loginRequest) {
         String felhasznaloNev = loginRequest.get("felhasznaloNev");
         String jelszo = loginRequest.get("jelszo");
-        Map<String, String> tokens = authService.bejelentkezes(felhasznaloNev, jelszo);
-        return ResponseEntity.ok(tokens);
+
+        try {
+            Map<String, String> tokens = authService.bejelentkezes(felhasznaloNev, jelszo);
+            return ResponseEntity.ok(tokens);
+        } catch (BadCredentialsException ex) {
+            // Ha a Spring Security egy BadCredentialsException-t dob,
+            // egy HTTP 401-es státuszkóddal és a kivétel üzenetével térünk vissza.
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", ex.getMessage()));
+        }
     }
 
     /**

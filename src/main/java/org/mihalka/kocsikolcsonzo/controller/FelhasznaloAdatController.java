@@ -7,9 +7,15 @@ import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatLetrehozasDTO;
 import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatListazoDto;
 import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatModositasDto;
 import org.mihalka.kocsikolcsonzo.model.dto.KedvencAutoModositasDto;
+import org.mihalka.kocsikolcsonzo.model.entity.FelhasznaloAdatai;
+import org.mihalka.kocsikolcsonzo.security.FelhasznaloAdatBetoltoService;
 import org.mihalka.kocsikolcsonzo.service.FelhasznaloAdatService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,6 +29,7 @@ public class FelhasznaloAdatController {
 
     @PostMapping("/keszites")
     public ResponseEntity<Void> felhasznaloKeszitese(@Valid @RequestBody FelhasznaloAdatLetrehozasDTO dto){
+        System.out.println(dto);
         felhasznaloAdatService.felhasznaloAdatLetrehozas(dto);
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
@@ -37,8 +44,14 @@ return ResponseEntity.ok( felhasznaloAdatService.felhasznaloAdatListazo());
         felhasznaloAdatService.felhasznaloAdatTorles(id);
         return ResponseEntity.noContent().build();
     }
+
+
+
+
     @PutMapping("/modositas/{id}")
+    @PreAuthorize("hasRole('ADMIN')") // <-- Ezt kell hozzáadni
     public ResponseEntity<Void> felhasznaloAdatModositas(@PathVariable Long id, @Valid @RequestBody FelhasznaloAdatModositasDto dto){
+        System.out.println(dto);
         felhasznaloAdatService.felhasznaloAdatModositas(id,dto);
         return ResponseEntity.noContent().build();
     }

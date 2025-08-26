@@ -13,6 +13,7 @@ public class FelhasznaloAdatModositasDto {
 
     private String teljesNév;
 
-    private Boolean aktívE;
+    private Boolean aktivE;
+    private Integer sikertelenBejelentkezes;
 
 }

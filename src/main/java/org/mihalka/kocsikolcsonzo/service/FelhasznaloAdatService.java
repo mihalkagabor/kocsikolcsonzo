@@ -7,12 +7,16 @@ import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatListazoDto;
 import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatModositasDto;
 import org.mihalka.kocsikolcsonzo.model.entity.FelhasznaloAdatai;
 import org.mihalka.kocsikolcsonzo.repository.FelhasznaloAdatokRepository;
+import org.mihalka.kocsikolcsonzo.security.FelhasznaloAdatReszletek;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -49,6 +53,8 @@ public class FelhasznaloAdatService {
         felhasznaloAdatokRepository.deleteById(id);
     }
 
+
+
     public void felhasznaloAdatModositas(Long id, FelhasznaloAdatModositasDto dto){
         FelhasznaloAdatai felhasznaloAdat = felhasznaloAdatokRepository.findById(id)
                 .orElseThrow(()->new EntityNotFoundException("nincs ilyen id-jú felhasználó"));
@@ -56,7 +62,8 @@ public class FelhasznaloAdatService {
         if(dto.getFelhasznaloNev() !=null) felhasznaloAdat.setFelhasznaloNev(dto.getFelhasznaloNev());
         if(dto.getFelhasznaloTipusa() !=null) felhasznaloAdat.setFelhasznaloTipusa(dto.getFelhasznaloTipusa());
         if(dto.getTeljesNév() !=null) felhasznaloAdat.setTeljesNév(dto.getTeljesNév());
-        if(dto.getAktívE() !=null) felhasznaloAdat.setAktivE(dto.getAktívE());
+        if(dto.getAktivE() !=null) felhasznaloAdat.setAktivE(dto.getAktivE());
+        if(dto.getSikertelenBejelentkezes() !=null) felhasznaloAdat.setSikertelenBejelentkezes(dto.getSikertelenBejelentkezes());
 
         felhasznaloAdatokRepository.save(felhasznaloAdat);
     }

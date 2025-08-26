@@ -2,6 +2,7 @@ package org.mihalka.kocsikolcsonzo.util;
 
 
 import org.mihalka.kocsikolcsonzo.model.entity.FelhasznaloAdatai;
+import org.mihalka.kocsikolcsonzo.model.enums.FelhasznaloTipusa;
 import org.mihalka.kocsikolcsonzo.repository.FelhasznaloAdatokRepository;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -12,6 +13,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.sql.SQLOutput;
 import java.util.List;
 @Component
 public class CustomAuthenticationProvider implements AuthenticationProvider {
@@ -30,6 +32,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 
     @Override
     public Authentication authenticate(Authentication authentication) {
+        System.out.println("sikeres autentikációba lépés. ");
         UsernamePasswordAuthenticationToken authToken = (UsernamePasswordAuthenticationToken) authentication;
 
         String rawUsername = authToken.getName();
@@ -40,11 +43,26 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
                 .findFirst()
                 .orElseThrow(() -> new BadCredentialsException("Hibás felhasználónév"));
 
+
+        if (!user.getAktivE()) {
+            throw new BadCredentialsException("A felhasználói fiók zárolva van.");
+        }
+
         if (!passwordEncoder.matches(rawPassword, user.getJelszo())) {
+            if(user.getFelhasznaloTipusa() == FelhasznaloTipusa.USER ){
+                user.setSikertelenBejelentkezes(user.getSikertelenBejelentkezes()+1);
+                if(user.getSikertelenBejelentkezes()>=5){
+                    user.setAktivE(false);
+
+                }
+                felhasznaloRepository.save(user);
+            }
             throw new BadCredentialsException("Hibás jelszó");
         }
 
         lastAuthenticatedUser = user; // elmentjük
+        user.setSikertelenBejelentkezes(0);
+        user.setAktivE(true);
 
         return new UsernamePasswordAuthenticationToken(
                 rawUsername,

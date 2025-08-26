@@ -41,6 +41,9 @@ public class FelhasznaloAdatai {
     @Column(name = "jelszo")
     private String jelszo;
 
+    @Column(name = "sikertelen_bejelentkezes")
+    private Integer sikertelenBejelentkezes = 0;
+
     @NotNull(message = "Nem lehet üres az aktív-e státusz jelző")
     @Column(name = "aktiv_e")
     private Boolean aktivE;
@@ -53,7 +56,7 @@ public class FelhasznaloAdatai {
 
     public FelhasznaloAdatai(FelhasznaloAdatLetrehozasDTO dto){
         this.felhasznaloNev= dto.getFelhasznaloNev();
-        this.felhasznaloTipusa=FelhasznaloTipusa.USER;
+        this.felhasznaloTipusa=dto.getFelhasznaloTipusa();
         this.teljesNév= dto.getTeljesNev();
         this.aktivE =true;
         this.jelszo=dto.getJelszo();

@@ -12,16 +12,16 @@ public class KocsikolcsonzoApplication {
     public static void main(String[] args) {
         SpringApplication.run(KocsikolcsonzoApplication.class, args);
     }
-
-    @Bean
-    CommandLineRunner run(JwtService jwtService) {
-        return args -> {
-            String token = jwtService.generateToken("testuser");
-            System.out.println("Generated token: " + token);
-
-            String username = jwtService.extractUsername(token);
-            System.out.println("Username from token: " + username);
-        };
-    }
+//
+//    @Bean
+//    CommandLineRunner run(JwtService jwtService) {
+//        return args -> {
+//            String token = jwtService.generateToken("testuser");
+//            System.out.println("Generated token: " + token);
+//
+//            String username = jwtService.extractUsername(token);
+//            System.out.println("Username from token: " + username);
+//        };
+//    }
 
 }
