@@ -19,9 +19,10 @@ public class AutoTipusController {
     private final AutoTipusService autoTipusService;
 
     @PostMapping("/keszites")
-    public ResponseEntity<Void> autoTipusLetrehozas(@Valid @RequestBody AutoTipusLetrehozasDto dto){
-        autoTipusService.autoTipusLetrehozas(dto);
-        return new ResponseEntity<>(HttpStatus.CREATED);
+    public ResponseEntity<AutoTipusListazasDto> autoTipusLetrehozas(@Valid @RequestBody AutoTipusLetrehozasDto dto){
+        AutoTipusListazasDto responseDto = autoTipusService.autoTipusLetrehozas(dto);
+        return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
+
     }
 
     @GetMapping("/listazas")

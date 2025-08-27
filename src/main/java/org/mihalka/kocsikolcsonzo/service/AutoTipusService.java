@@ -28,10 +28,11 @@ public class AutoTipusService {
         this.finder = finder;
     }
 
-    public void autoTipusLetrehozas(AutoTipusLetrehozasDto dto){
+    public AutoTipusListazasDto autoTipusLetrehozas(AutoTipusLetrehozasDto dto){
         AutoMarkaSzotar autoMarkaEntity = finder.getAutoMarka(dto.getAutoMarka());
         AutoTipusSzotar autoTipusEntity=new AutoTipusSzotar(dto, autoMarkaEntity);
         autoTipusRepository.save(autoTipusEntity);
+        return  new AutoTipusListazasDto(autoTipusEntity);
     }
 
     public List<AutoTipusListazasDto> autoTipusListazas(){
