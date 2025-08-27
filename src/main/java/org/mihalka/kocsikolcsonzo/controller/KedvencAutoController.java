@@ -21,9 +21,9 @@ public class KedvencAutoController {
 private final KedvencAutoService kedvencAutoService;
 
 @PostMapping("/keszites")
-public ResponseEntity<Void> kedvencAutoLetrehozas(@Valid @RequestBody KedvencAutoLetrehozasDto dto){
-    kedvencAutoService.kedvencAutoLetrehozas(dto);
-    return new ResponseEntity<>(HttpStatus.CREATED);
+public ResponseEntity<KedvencAutoListazasaDto> kedvencAutoLetrehozas(@Valid @RequestBody KedvencAutoLetrehozasDto dto){
+    KedvencAutoListazasaDto dtjo= kedvencAutoService.kedvencAutoLetrehozas(dto);
+    return new ResponseEntity<>(dtjo,HttpStatus.CREATED);
 }
 
 @GetMapping("/listazas")

@@ -5,7 +5,7 @@
 #
 CREATE TABLE IF NOT EXISTS  auto_tipus_szotar(
          azonosito  BIGINT AUTO_INCREMENT PRIMARY KEY ,
-         megnevezes VARCHAR(255) NOT NULL  UNIQUE,
+         megnevezes VARCHAR(255) NOT NULL ,
         auto_marka_id BIGINT NOT NULL ,
 
     CONSTRAINT fk_auto_tipus_szotar_auto_marka_szotar

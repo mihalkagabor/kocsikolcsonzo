@@ -2,7 +2,6 @@ package org.mihalka.kocsikolcsonzo.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import org.mihalka.kocsikolcsonzo.model.dto.AutoMarkaLetrhozasDto;
 import org.mihalka.kocsikolcsonzo.model.dto.KedvencAutoLetrehozasDto;
 import org.mihalka.kocsikolcsonzo.model.dto.KedvencAutoListazasaDto;
 import org.mihalka.kocsikolcsonzo.model.dto.KedvencAutoModositasDto;
@@ -10,8 +9,6 @@ import org.mihalka.kocsikolcsonzo.model.entity.AutoTipusSzotar;
 import org.mihalka.kocsikolcsonzo.model.entity.FelhasznaloAdatai;
 import org.mihalka.kocsikolcsonzo.model.entity.KedvencAutoTabla;
 import org.mihalka.kocsikolcsonzo.model.enums.Uzemanyag;
-import org.mihalka.kocsikolcsonzo.repository.AutoTipusRepository;
-import org.mihalka.kocsikolcsonzo.repository.FelhasznaloAdatokRepository;
 import org.mihalka.kocsikolcsonzo.repository.KedvencAutoRepository;
 import org.mihalka.kocsikolcsonzo.util.EntityFinder;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +16,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Transactional
@@ -27,21 +23,20 @@ public class KedvencAutoService {
 
     private final KedvencAutoRepository kedvencAutoRepository;
     private final EntityFinder finder;
-    private final EntityFinder entityFinder;
 
     @Autowired
-    public KedvencAutoService(KedvencAutoRepository kedvencAutoRepository, EntityFinder finder, EntityFinder entityFinder) {
+    public KedvencAutoService(KedvencAutoRepository kedvencAutoRepository, EntityFinder finder) {
         this.kedvencAutoRepository = kedvencAutoRepository;
         this.finder = finder;
-        this.entityFinder = entityFinder;
     }
 
-    public void kedvencAutoLetrehozas(KedvencAutoLetrehozasDto dto){
+    public KedvencAutoListazasaDto kedvencAutoLetrehozas(KedvencAutoLetrehozasDto dto){
         AutoTipusSzotar autoTipus =finder.getAutoTipus(dto.getAutoTipus());
         FelhasznaloAdatai felhasznaloAdatai=finder.getFelhasznalo(dto.getFelhasznaloAdatai());
 
         KedvencAutoTabla kedvencAuto=new KedvencAutoTabla(dto,autoTipus,felhasznaloAdatai);
         kedvencAutoRepository.save(kedvencAuto);
+        return  new KedvencAutoListazasaDto(kedvencAuto);
     }
 
     public List<KedvencAutoListazasaDto> kedvencAutoListazas (){
