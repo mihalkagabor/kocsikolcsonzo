@@ -42,8 +42,12 @@ public class AutoTipusController {
     }
 
     @GetMapping("/kereses")
-    public ResponseEntity<List<AutoTipusListazasDto>> autoTipusKereses(@RequestParam String megnevezes){
-        return ResponseEntity.ok(autoTipusService.autoTipusKereses(megnevezes));
+    public ResponseEntity<List<AutoTipusListazasDto>> autoTipusKereses(
+            @RequestParam(required = false) String megnevezes,
+            @RequestParam(required = false) Long autoMarkaId) {
+
+        List<AutoTipusListazasDto> eredmenyek = autoTipusService.autoTipusKereses(megnevezes, autoMarkaId);
+        return ResponseEntity.ok(eredmenyek);
     }
 
 

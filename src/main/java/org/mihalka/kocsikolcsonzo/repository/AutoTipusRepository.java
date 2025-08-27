@@ -9,4 +9,7 @@ import java.util.List;
 @Repository
 public interface AutoTipusRepository extends JpaRepository<AutoTipusSzotar,Long> {
     List<AutoTipusSzotar> findByMegnevezesContainingIgnoreCase(String megnevezes);
+    List<AutoTipusSzotar> findByAutoMarkaAzonosito(Long automarkaId);
+
 }
+

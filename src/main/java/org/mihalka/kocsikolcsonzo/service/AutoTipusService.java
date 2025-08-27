@@ -57,13 +57,23 @@ public class AutoTipusService {
         autoTipusRepository.save(autoTipus);
     }
 
-    public List<AutoTipusListazasDto> autoTipusKereses(String megnevezes){
-        if(megnevezes == null || megnevezes.length() < 3){
-            return List.of(); // Visszaadunk egy üres listát, ha a keresési feltétel nem éri el a 3 karaktert
+    // A keresési logikát itt bővítettem az üzleti szabályok szerint.
+    public List<AutoTipusListazasDto> autoTipusKereses(String megnevezes, Long autoMarkaId) {
+        if (autoMarkaId != null) {
+            // Ha autoMarkaId van megadva, az alapján keresünk.
+            // A repository metódust feltételezzük, ami az ID alapján keres.
+            return autoTipusRepository.findByAutoMarkaAzonosito(autoMarkaId).stream()
+                    .map(AutoTipusListazasDto::new)
+                    .toList();
+        } else if (megnevezes != null && megnevezes.length() >= 3) {
+            // Ha megnevezés van megadva, és legalább 3 karakter, az alapján keresünk.
+            return autoTipusRepository.findByMegnevezesContainingIgnoreCase(megnevezes).stream()
+                    .map(AutoTipusListazasDto::new)
+                    .toList();
         }
-        return autoTipusRepository.findByMegnevezesContainingIgnoreCase(megnevezes).stream()
-                .map(AutoTipusListazasDto::new)
-                .toList();
+
+        // Alapértelmezett eset: egyik keresési feltétel sem teljesül.
+        return List.of();
     }
 
 }
