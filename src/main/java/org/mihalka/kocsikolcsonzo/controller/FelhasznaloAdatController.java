@@ -3,10 +3,7 @@ package org.mihalka.kocsikolcsonzo.controller;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatLetrehozasDTO;
-import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatListazoDto;
-import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatModositasDto;
-import org.mihalka.kocsikolcsonzo.model.dto.KedvencAutoModositasDto;
+import org.mihalka.kocsikolcsonzo.model.dto.*;
 import org.mihalka.kocsikolcsonzo.model.entity.FelhasznaloAdatai;
 import org.mihalka.kocsikolcsonzo.security.FelhasznaloAdatBetoltoService;
 import org.mihalka.kocsikolcsonzo.service.FelhasznaloAdatService;
@@ -19,6 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/felhasznalo_adat")
@@ -56,5 +54,11 @@ return ResponseEntity.ok( felhasznaloAdatService.felhasznaloAdatListazo());
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/profil/{id}")
+    public ResponseEntity<FelhasznaloProfilDto> felhasznaloProfil(@PathVariable Long id){
+        System.out.println("A bekapott id:" + id);
+        return ResponseEntity.ok( felhasznaloAdatService.felhasznaloProfil(id));
+
+    }
 
 }

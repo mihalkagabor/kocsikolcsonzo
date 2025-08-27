@@ -12,5 +12,6 @@ CREATE TABLE IF NOT EXISTS felhasznalo_adatai(
          jelszo VARCHAR(255) NOT NULL ,
          aktiv_e BOOLEAN NOT NULL,
          sikertelen_bejelentkezes INTEGER,
+        torlesi_igeny BOOLEAN NOT NULL
 
 )

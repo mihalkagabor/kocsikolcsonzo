@@ -11,9 +11,11 @@ public class FelhasznaloAdatModositasDto {
 
     private FelhasznaloTipusa felhasznaloTipusa;
 
-    private String teljesNév;
+    private String teljesNev;
 
     private Boolean aktivE;
     private Integer sikertelenBejelentkezes;
+
+    private Boolean torlesIgeny;
 
 }

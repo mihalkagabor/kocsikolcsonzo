@@ -35,7 +35,7 @@ public class FelhasznaloAdatai {
 
     @NotBlank(message = "Nem lehet üres a teljes név mező")
     @Column(name = "teljes_nev")
-    private String teljesNév;
+    private String teljesNev;
 
     @NotBlank(message = "Nem lehet üres a teljes név mező")
     @Column(name = "jelszo")
@@ -43,6 +43,9 @@ public class FelhasznaloAdatai {
 
     @Column(name = "sikertelen_bejelentkezes")
     private Integer sikertelenBejelentkezes = 0;
+
+    @Column(name = "torlesi_igeny")
+    private Boolean torlesIgeny;
 
     @NotNull(message = "Nem lehet üres az aktív-e státusz jelző")
     @Column(name = "aktiv_e")
@@ -56,10 +59,15 @@ public class FelhasznaloAdatai {
 
     public FelhasznaloAdatai(FelhasznaloAdatLetrehozasDTO dto){
         this.felhasznaloNev= dto.getFelhasznaloNev();
-        this.felhasznaloTipusa=dto.getFelhasznaloTipusa();
-        this.teljesNév= dto.getTeljesNev();
+        if(dto.getFelhasznaloTipusa() == null){
+            this.felhasznaloTipusa = FelhasznaloTipusa.USER;
+        }else{
+            this.felhasznaloTipusa=dto.getFelhasznaloTipusa();
+        }
+        this.teljesNev = dto.getTeljesNev();
         this.aktivE =true;
         this.jelszo=dto.getJelszo();
+        this.torlesIgeny=false;
     }
 
 

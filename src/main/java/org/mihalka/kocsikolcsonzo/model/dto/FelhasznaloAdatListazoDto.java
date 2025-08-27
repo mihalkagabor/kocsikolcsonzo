@@ -11,12 +11,15 @@ public class FelhasznaloAdatListazoDto {
     private FelhasznaloTipusa felhasznaloTipusa;
     private String teljesNev;
     private Boolean aktivE;
+    private Boolean torlesIgeny;
+
 
     public FelhasznaloAdatListazoDto(FelhasznaloAdatai entitas){
         this.felhasznaloID = entitas.getFelhasznaloID();
         this.felhasznaloTipusa=entitas.getFelhasznaloTipusa();
-        this.teljesNev=entitas.getTeljesNév();
+        this.teljesNev=entitas.getTeljesNev();
         this.aktivE=entitas.getAktivE();
+        this.torlesIgeny=entitas.getTorlesIgeny();
     }
 
 }

@@ -11,4 +11,7 @@ import java.util.Optional;
 public interface FelhasznaloAdatokRepository extends JpaRepository<FelhasznaloAdatai,Long> {
 
     Optional<FelhasznaloAdatai> findByFelhasznaloNev(@NotBlank(message = "Muszáj megadnia egy felhasználót") String name);
+    Optional<FelhasznaloAdatai> findByfelhasznaloID(Long id);
+
+
 }
