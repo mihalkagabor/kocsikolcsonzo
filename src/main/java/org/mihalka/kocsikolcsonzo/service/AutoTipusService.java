@@ -57,4 +57,13 @@ public class AutoTipusService {
         autoTipusRepository.save(autoTipus);
     }
 
+    public List<AutoTipusListazasDto> autoTipusKereses(String megnevezes){
+        if(megnevezes == null || megnevezes.length() < 3){
+            return List.of(); // Visszaadunk egy üres listát, ha a keresési feltétel nem éri el a 3 karaktert
+        }
+        return autoTipusRepository.findByMegnevezesContainingIgnoreCase(megnevezes).stream()
+                .map(AutoTipusListazasDto::new)
+                .toList();
+    }
+
 }

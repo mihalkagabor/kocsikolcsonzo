@@ -41,4 +41,10 @@ public class AutoTipusController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/kereses")
+    public ResponseEntity<List<AutoTipusListazasDto>> autoTipusKereses(@RequestParam String megnevezes){
+        return ResponseEntity.ok(autoTipusService.autoTipusKereses(megnevezes));
+    }
+
+
 }
