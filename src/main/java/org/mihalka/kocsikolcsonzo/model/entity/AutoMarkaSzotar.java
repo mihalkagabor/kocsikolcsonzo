@@ -2,6 +2,7 @@ package org.mihalka.kocsikolcsonzo.model.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -27,7 +28,7 @@ public class AutoMarkaSzotar {
     @Column(name = "megnevezes")
     private String megnevezes;
 
-    @NotBlank(message = "Nem lehet üres a mező")
+    @NotNull(message = "Nem lehet üres a mező")
     @Column(name = "engedelyezett_e")
     private Boolean engedelyezettE;
 

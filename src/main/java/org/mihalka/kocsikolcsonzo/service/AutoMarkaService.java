@@ -48,6 +48,7 @@ public class AutoMarkaService {
                 .orElseThrow(()-> new EntityNotFoundException("Nincs ilyen automarka"+id));
 
         if(dto.getMegnevezes()!=null)autoMarka.setMegnevezes(dto.getMegnevezes());
+        if(dto.getEngedelyezettE()!=null)autoMarka.setEngedelyezettE(dto.getEngedelyezettE());
         autoMarkaRepository.save(autoMarka);
     }
 }
