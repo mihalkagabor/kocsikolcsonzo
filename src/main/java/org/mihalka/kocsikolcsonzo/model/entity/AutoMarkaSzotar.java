@@ -27,10 +27,15 @@ public class AutoMarkaSzotar {
     @Column(name = "megnevezes")
     private String megnevezes;
 
+    @NotBlank(message = "Nem lehet üres a mező")
+    @Column(name = "engedelyezett_e")
+    private Boolean engedelyezettE;
+
     @OneToMany(mappedBy = "autoMarka", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AutoTipusSzotar> autoTipus=new ArrayList<>();
 
     public AutoMarkaSzotar(AutoMarkaLetrhozasDto dto){
         this.megnevezes=dto.getMegnevezes();
+        this.engedelyezettE=dto.getEngedelyezettE();
     }
 }

@@ -6,4 +6,5 @@ import lombok.Data;
 public class AutoMarkaLetrhozasDto {
 
     private String megnevezes;
+    private Boolean engedelyezettE;
 }
