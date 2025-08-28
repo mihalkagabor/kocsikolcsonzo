@@ -23,11 +23,13 @@ public class KedvencAutoService {
 
     private final KedvencAutoRepository kedvencAutoRepository;
     private final EntityFinder finder;
+    private final EntityFinder entityFinder;
 
     @Autowired
-    public KedvencAutoService(KedvencAutoRepository kedvencAutoRepository, EntityFinder finder) {
+    public KedvencAutoService(KedvencAutoRepository kedvencAutoRepository, EntityFinder finder, EntityFinder entityFinder) {
         this.kedvencAutoRepository = kedvencAutoRepository;
         this.finder = finder;
+        this.entityFinder = entityFinder;
     }
 
     public KedvencAutoListazasaDto kedvencAutoLetrehozas(KedvencAutoLetrehozasDto dto){
@@ -39,11 +41,15 @@ public class KedvencAutoService {
         return  new KedvencAutoListazasaDto(kedvencAuto);
     }
 
-    public List<KedvencAutoListazasaDto> kedvencAutoListazas (Long id){
-        return kedvencAutoRepository.findByFelhasznaloAdatai_FelhasznaloID(id).stream()
+    public List<KedvencAutoListazasaDto> kedvencAutoListazas ( ){
+        Long unt = entityFinder.getFelhasznalo().getFelhasznaloID();
+
+
+        return kedvencAutoRepository.findByFelhasznaloAdatai_FelhasznaloID(unt).stream()
                 .sorted(Comparator.comparing(KedvencAutoTabla::getEvjarat))
                 .map(KedvencAutoListazasaDto::new)
                 .toList();
+
     }
 
     public void kedvencAutoTorles(Long id){
