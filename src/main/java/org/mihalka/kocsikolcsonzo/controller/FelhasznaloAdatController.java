@@ -41,6 +41,7 @@ return ResponseEntity.ok( felhasznaloAdatService.felhasznaloAdatListazo());
     }
 
     @DeleteMapping("/torles/{id}")
+    @PreAuthorize("hasRole('ADMIN')") // <-- Ezt kell hozzáadni
     public ResponseEntity<Void> felhasznaloAdatTorles(@PathVariable Long id){
         felhasznaloAdatService.felhasznaloAdatTorles(id);
         return ResponseEntity.noContent().build();
@@ -48,26 +49,13 @@ return ResponseEntity.ok( felhasznaloAdatService.felhasznaloAdatListazo());
 
 
 
-
     @PutMapping("/modositas/{id}")
-    @PreAuthorize("hasRole('ADMIN')") // <-- Ezt kell hozzáadni
     public ResponseEntity<Void> felhasznaloAdatModositas(@PathVariable Long id, @Valid @RequestBody FelhasznaloAdatModositasDto dto){
         System.out.println(dto);
         felhasznaloAdatService.felhasznaloAdatModositas(id,dto);
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/modositas/sajat")
-    public ResponseEntity<Void> modositasSajatProfil(
-            @Valid @RequestBody FelhasznaloAdatModositasDto dto,
-            @AuthenticationPrincipal FelhasznaloAdatReszletek userDetails) {
-
-        // a teljes entitást kérjük ki, majd abból az ID-t
-        Long userId = userDetails.getUserEntity().getFelhasznaloID();
-
-        felhasznaloAdatService.felhasznaloAdatModositas(userId, dto);
-        return ResponseEntity.noContent().build();
-    }
 
     @GetMapping("/profil/{id}")
     public ResponseEntity<FelhasznaloProfilDto> felhasznaloProfil(@PathVariable Long id){

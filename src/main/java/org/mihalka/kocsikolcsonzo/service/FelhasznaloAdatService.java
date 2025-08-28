@@ -49,27 +49,37 @@ public class FelhasznaloAdatService {
     }
 
     public void felhasznaloAdatTorles(Long id){
+        FelhasznaloAdatai bejelentkezett = felhasznaloAzonositas();
+
+        if(bejelentkezett.getFelhasznaloID().equals(id)){
+            throw new IllegalStateException("Nem törölheted saját magad!");
+        }
         if(!felhasznaloAdatokRepository.existsById(id)){
             throw new EntityNotFoundException("Nem található ilyen Id: " +id);
         }
         felhasznaloAdatokRepository.deleteById(id);
     }
 
+    public FelhasznaloAdatai felhasznaloAzonositas(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Object principal = authentication.getPrincipal();
+        FelhasznaloAdatReszletek bejelentkezettFelhasznalo=null;
+
+        if (principal instanceof FelhasznaloAdatReszletek) {
+             bejelentkezettFelhasznalo = (FelhasznaloAdatReszletek) principal;
+        } else {
+            throw new IllegalStateException("A felhasználó nincs hitelesítve vagy a hitelesítési objektum érvénytelen.");
+        }
+        return bejelentkezettFelhasznalo.getUserEntity();
+    }
 
 
     public void felhasznaloAdatModositas(Long id, FelhasznaloAdatModositasDto dto){
         FelhasznaloAdatai felhasznaloAdat = felhasznaloAdatokRepository.findById(id)
                 .orElseThrow(()->new EntityNotFoundException("nincs ilyen id-jú felhasználó"));
 
-        // A bejelentkezett felhasználó adatainak lekérése a SecurityContext-ből
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Object principal = authentication.getPrincipal();
 
-        // Ellenőrizzük, hogy a principal egy FelhasznaloAdatReszletek objektum-e
-        if (principal instanceof FelhasznaloAdatReszletek) {
-            FelhasznaloAdatReszletek bejelentkezettFelhasznalo = (FelhasznaloAdatReszletek) principal;
-
-            if (bejelentkezettFelhasznalo.getUserEntity().getFelhasznaloTipusa().equals(FelhasznaloTipusa.ADMIN)) {
+            if (felhasznaloAzonositas().getFelhasznaloTipusa().equals(FelhasznaloTipusa.ADMIN)) {
                 if (dto.getFelhasznaloNev() != null) felhasznaloAdat.setFelhasznaloNev(dto.getFelhasznaloNev());
                 if (dto.getFelhasznaloTipusa() != null) felhasznaloAdat.setFelhasznaloTipusa(dto.getFelhasznaloTipusa());
                 if (dto.getTeljesNev() != null) felhasznaloAdat.setTeljesNev(dto.getTeljesNev());
@@ -80,13 +90,11 @@ public class FelhasznaloAdatService {
                 if (dto.getTeljesNev() != null) felhasznaloAdat.setTeljesNev(dto.getTeljesNev());
                 if (dto.getTorlesIgeny() != null) felhasznaloAdat.setTorlesIgeny(dto.getTorlesIgeny());
             }
-        } else {
-            // Kezelje az esetet, ha a felhasználó nem hitelesített (pl. dobjon kivételt)
-            throw new IllegalStateException("A felhasználó nincs hitelesítve vagy a hitelesítési objektum érvénytelen.");
-        }
+
 
         felhasznaloAdatokRepository.save(felhasznaloAdat);
     }
+
 
     public FelhasznaloProfilDto felhasznaloProfil(Long id){
         FelhasznaloAdatai felhasznaloAdat = felhasznaloAdatokRepository.findById(id)
