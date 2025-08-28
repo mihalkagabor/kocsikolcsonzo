@@ -10,5 +10,4 @@ import java.util.Collection;
 @Repository
 public interface KedvencAutoRepository extends JpaRepository<KedvencAutoTabla,Long> {
     Collection<KedvencAutoTabla> findByFelhasznaloAdatai_FelhasznaloID(Long id);
-    KedvencAutoTabla findByFelhasznaloAdatai(FelhasznaloAdatai felhasznalo) ;
 }
