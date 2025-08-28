@@ -38,7 +38,13 @@ public class FelhasznaloAdatService {
     }
 
     public void felhasznaloAdatLetrehozas(FelhasznaloAdatLetrehozasDTO dto){
+            Long felhasznalokSzama = felhasznaloAdatokRepository.count();
+
+
         FelhasznaloAdatai felhasznalo = new FelhasznaloAdatai(dto);
+        if(felhasznalokSzama==0){
+            felhasznalo.setFelhasznaloTipusa(FelhasznaloTipusa.ADMIN);
+        }
         felhasznalo.setFelhasznaloNev(passwordEncoder.encode(dto.getFelhasznaloNev()));
         felhasznalo.setJelszo(passwordEncoder.encode(dto.getJelszo()));
         felhasznaloAdatokRepository.save(felhasznalo);

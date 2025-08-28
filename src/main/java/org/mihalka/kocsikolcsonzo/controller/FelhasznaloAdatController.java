@@ -30,7 +30,7 @@ public class FelhasznaloAdatController {
 
     @PostMapping("/keszites")
     public ResponseEntity<Void> felhasznaloKeszitese(@Valid @RequestBody FelhasznaloAdatLetrehozasDTO dto){
-        System.out.println(dto);
+
         felhasznaloAdatService.felhasznaloAdatLetrehozas(dto);
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
