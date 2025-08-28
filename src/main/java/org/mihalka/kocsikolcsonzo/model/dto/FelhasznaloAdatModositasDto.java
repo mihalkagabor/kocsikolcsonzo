@@ -5,6 +5,8 @@ import org.mihalka.kocsikolcsonzo.model.enums.FelhasznaloTipusa;
 
 @Data
 public class FelhasznaloAdatModositasDto {
+    private Long felhasznaloID;
+
     private String felhasznaloNev;
 
     private FelhasznaloTipusa felhasznaloTipusa;

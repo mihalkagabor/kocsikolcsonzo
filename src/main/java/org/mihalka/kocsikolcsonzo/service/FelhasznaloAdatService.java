@@ -64,31 +64,37 @@ public class FelhasznaloAdatService {
     }
 
 
-    public void felhasznaloAdatModositas(Long id, FelhasznaloAdatModositasDto dto){
-        FelhasznaloAdatai felhasznaloAdat = felhasznaloAdatokRepository.findById(id)
-                .orElseThrow(()->new EntityNotFoundException("nincs ilyen id-jú felhasználó"));
 
+    public void felhasznaloAdatModositas(FelhasznaloAdatModositasDto dto) {
+        FelhasznaloAdatai currentUser = entityFinder.getFelhasznalo();
+        FelhasznaloAdatai targetUser = currentUser; // alapértelmezett: saját user
 
-            if (entityFinder.getFelhasznalo().getFelhasznaloTipusa().equals(FelhasznaloTipusa.ADMIN)) {
-                if (dto.getFelhasznaloNev() != null) felhasznaloAdat.setFelhasznaloNev(dto.getFelhasznaloNev());
-                if (dto.getFelhasznaloTipusa() != null) felhasznaloAdat.setFelhasznaloTipusa(dto.getFelhasznaloTipusa());
-                if (dto.getTeljesNev() != null) felhasznaloAdat.setTeljesNev(dto.getTeljesNev());
-                if (dto.getAktivE() != null) felhasznaloAdat.setAktivE(dto.getAktivE());
-                if (dto.getSikertelenBejelentkezes() != null) felhasznaloAdat.setSikertelenBejelentkezes(dto.getSikertelenBejelentkezes());
-                if (dto.getTorlesIgeny() != null) felhasznaloAdat.setTorlesIgeny(dto.getTorlesIgeny());
-            } else {
-                if (dto.getTeljesNev() != null) felhasznaloAdat.setTeljesNev(dto.getTeljesNev());
-                if (dto.getTorlesIgeny() != null) felhasznaloAdat.setTorlesIgeny(dto.getTorlesIgeny());
-            }
+        // ADMIN: ha küldtek dto-ban ID-t, módosítsd azt a felhasználót
+        if (currentUser.getFelhasznaloTipusa() == FelhasznaloTipusa.ADMIN && dto.getFelhasznaloID() != null) {
+            targetUser = felhasznaloAdatokRepository.findById(dto.getFelhasznaloID())
+                    .orElseThrow(() -> new EntityNotFoundException("Nincs ilyen felhasználó"));
+        }
 
+        // ADMIN: minden mező módosítható
+        if (currentUser.getFelhasznaloTipusa() == FelhasznaloTipusa.ADMIN) {
+            if (dto.getFelhasznaloNev() != null) targetUser.setFelhasznaloNev(dto.getFelhasznaloNev());
+            if (dto.getFelhasznaloTipusa() != null) targetUser.setFelhasznaloTipusa(dto.getFelhasznaloTipusa());
+            if (dto.getTeljesNev() != null) targetUser.setTeljesNev(dto.getTeljesNev());
+            if (dto.getAktivE() != null) targetUser.setAktivE(dto.getAktivE());
+            if (dto.getSikertelenBejelentkezes() != null) targetUser.setSikertelenBejelentkezes(dto.getSikertelenBejelentkezes());
+            if (dto.getTorlesIgeny() != null) targetUser.setTorlesIgeny(dto.getTorlesIgeny());
+        }
+        // NEM ADMIN: csak saját teljesNev és torlesIgeny módosítható
+        else {
+            if (dto.getTeljesNev() != null) targetUser.setTeljesNev(dto.getTeljesNev());
+            if (dto.getTorlesIgeny() != null) targetUser.setTorlesIgeny(dto.getTorlesIgeny());
+        }
 
-        felhasznaloAdatokRepository.save(felhasznaloAdat);
+        felhasznaloAdatokRepository.save(targetUser);
     }
 
-
-    public FelhasznaloProfilDto felhasznaloProfil(Long id){
-        FelhasznaloAdatai felhasznaloAdat = felhasznaloAdatokRepository.findById(id)
-                .orElseThrow(()->new EntityNotFoundException("nincs ilyen id-jú felhasználó"));
+    public FelhasznaloProfilDto felhasznaloProfil(){
+      FelhasznaloAdatai felhasznaloAdat = entityFinder.getFelhasznalo();
 
         FelhasznaloProfilDto felhasznaloProfilDto =new FelhasznaloProfilDto(felhasznaloAdat);
         return felhasznaloProfilDto;

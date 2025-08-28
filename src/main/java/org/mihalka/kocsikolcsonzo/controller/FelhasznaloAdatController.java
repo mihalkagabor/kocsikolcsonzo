@@ -49,18 +49,17 @@ return ResponseEntity.ok( felhasznaloAdatService.felhasznaloAdatListazo());
 
 
 
-    @PutMapping("/modositas/{id}")
-    public ResponseEntity<Void> felhasznaloAdatModositas(@PathVariable Long id, @Valid @RequestBody FelhasznaloAdatModositasDto dto){
+    @PutMapping("/modositas")
+    public ResponseEntity<Void> felhasznaloAdatModositas(@Valid @RequestBody FelhasznaloAdatModositasDto dto){
         System.out.println(dto);
-        felhasznaloAdatService.felhasznaloAdatModositas(id,dto);
+        felhasznaloAdatService.felhasznaloAdatModositas(dto);
         return ResponseEntity.noContent().build();
     }
 
 
-    @GetMapping("/profil/{id}")
-    public ResponseEntity<FelhasznaloProfilDto> felhasznaloProfil(@PathVariable Long id){
-        System.out.println("A bekapott id:" + id);
-        return ResponseEntity.ok( felhasznaloAdatService.felhasznaloProfil(id));
+    @GetMapping("/profil")
+    public ResponseEntity<FelhasznaloProfilDto> felhasznaloProfil(){
+        return ResponseEntity.ok( felhasznaloAdatService.felhasznaloProfil());
 
     }
 

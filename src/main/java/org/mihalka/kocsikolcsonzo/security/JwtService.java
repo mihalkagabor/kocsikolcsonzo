@@ -180,7 +180,6 @@ public class JwtService {
         return Jwts.builder()
                 .setSubject(felhasznalo.getFelhasznaloNev())
                 .claim("role", role)
-                .claim("id", felhasznalo.getFelhasznaloID())
                 .setIssuedAt(now)
                 .setExpiration(expiryDate)
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
