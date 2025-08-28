@@ -32,7 +32,7 @@ public class KedvencAutoService {
 
     public KedvencAutoListazasaDto kedvencAutoLetrehozas(KedvencAutoLetrehozasDto dto){
         AutoTipusSzotar autoTipus =finder.getAutoTipus(dto.getAutoTipus());
-        FelhasznaloAdatai felhasznaloAdatai=finder.getFelhasznalo(dto.getFelhasznaloAdatai());
+        FelhasznaloAdatai felhasznaloAdatai=finder.getFelhasznalo();
 
         KedvencAutoTabla kedvencAuto=new KedvencAutoTabla(dto,autoTipus,felhasznaloAdatai);
         kedvencAutoRepository.save(kedvencAuto);
@@ -61,7 +61,7 @@ public class KedvencAutoService {
         if (dto.getSzin() != null) kedvencAuto.setSzin(dto.getSzin());
         if (dto.getUzemanyag() != null) kedvencAuto.setUzemanyag(Uzemanyag.valueOf(dto.getUzemanyag().toUpperCase()));
         if (dto.getAutoTipus() != null) kedvencAuto.setAutoTipus(finder.getAutoTipus(dto.getAutoTipus()));
-        if (dto.getFelhasznaloAdatai() != null) kedvencAuto.setFelhasznaloAdatai(finder.getFelhasznalo(dto.getFelhasznaloAdatai()));
+        if (dto.getFelhasznaloAdatai() != null) kedvencAuto.setFelhasznaloAdatai(finder.getFelhasznalo());
         kedvencAutoRepository.save(kedvencAuto);
     }
 }
