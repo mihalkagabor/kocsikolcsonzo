@@ -30,9 +30,16 @@ public class AutoTipusService {
 
     public AutoTipusListazasDto autoTipusLetrehozas(AutoTipusLetrehozasDto dto){
         AutoMarkaSzotar autoMarkaEntity = finder.getAutoMarka(dto.getAutoMarka());
-        AutoTipusSzotar autoTipusEntity=new AutoTipusSzotar(dto, autoMarkaEntity);
+
+        Optional<AutoTipusSzotar> existingAutoTipus = autoTipusRepository.findByMegnevezesAndAutoMarka(dto.getMegnevezes(), autoMarkaEntity);
+        System.out.println(existingAutoTipus);
+        if (existingAutoTipus.isPresent()) {
+            return new AutoTipusListazasDto(existingAutoTipus.get());
+        }
+
+        AutoTipusSzotar autoTipusEntity = new AutoTipusSzotar(dto, autoMarkaEntity);
         autoTipusRepository.save(autoTipusEntity);
-        return  new AutoTipusListazasDto(autoTipusEntity);
+        return new AutoTipusListazasDto(autoTipusEntity);
     }
 
     public List<AutoTipusListazasDto> autoTipusListazas(){

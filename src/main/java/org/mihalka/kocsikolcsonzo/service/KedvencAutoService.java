@@ -39,8 +39,8 @@ public class KedvencAutoService {
         return  new KedvencAutoListazasaDto(kedvencAuto);
     }
 
-    public List<KedvencAutoListazasaDto> kedvencAutoListazas (){
-        return kedvencAutoRepository.findAll().stream()
+    public List<KedvencAutoListazasaDto> kedvencAutoListazas (Long id){
+        return kedvencAutoRepository.findByFelhasznaloAdatai_FelhasznaloID(id).stream()
                 .sorted(Comparator.comparing(KedvencAutoTabla::getEvjarat))
                 .map(KedvencAutoListazasaDto::new)
                 .toList();

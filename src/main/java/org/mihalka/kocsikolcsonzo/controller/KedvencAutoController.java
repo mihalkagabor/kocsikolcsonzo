@@ -26,9 +26,9 @@ public ResponseEntity<KedvencAutoListazasaDto> kedvencAutoLetrehozas(@Valid @Req
     return new ResponseEntity<>(dtjo,HttpStatus.CREATED);
 }
 
-@GetMapping("/listazas")
-    public ResponseEntity<List<KedvencAutoListazasaDto>> kedvencAutoListazas(){
-    return ResponseEntity.ok(kedvencAutoService.kedvencAutoListazas());
+@GetMapping("/listazas/{id}")
+    public ResponseEntity<List<KedvencAutoListazasaDto>> kedvencAutoListazas(@PathVariable Long id){
+    return ResponseEntity.ok(kedvencAutoService.kedvencAutoListazas(id));
     }
 
     @DeleteMapping("/torles/{id}")

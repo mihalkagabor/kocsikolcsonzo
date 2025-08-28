@@ -32,7 +32,7 @@ public class AutoMarkaSzotar {
     @Column(name = "engedelyezett_e")
     private Boolean engedelyezettE;
 
-    @OneToMany(mappedBy = "autoMarka", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "autoMarka")
     private List<AutoTipusSzotar> autoTipus=new ArrayList<>();
 
     public AutoMarkaSzotar(AutoMarkaLetrhozasDto dto){

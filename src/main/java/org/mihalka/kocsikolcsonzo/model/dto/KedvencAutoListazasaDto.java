@@ -11,15 +11,14 @@ public class KedvencAutoListazasaDto {
     private Integer evjarat;
     private String szin;
     private Uzemanyag uzemanyag;
-    private Long autoTipus;
-    private Long felhasznaloAdatai;
+    private String autoTipus;
+
 
     public KedvencAutoListazasaDto(KedvencAutoTabla entity){
         this.azonosito = entity.getAzonosito();
         this.evjarat= entity.getEvjarat();
         this.szin= entity.getSzin();
         this.uzemanyag= entity.getUzemanyag();
-        this.autoTipus=entity.getAutoTipus().getAzonosito();
-        this.felhasznaloAdatai=entity.getFelhasznaloAdatai().getFelhasznaloID();
+        this.autoTipus=entity.getAutoTipus().getMegnevezes();
     }
 }
