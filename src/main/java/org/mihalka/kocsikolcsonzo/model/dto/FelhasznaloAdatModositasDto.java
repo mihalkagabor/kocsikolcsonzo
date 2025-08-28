@@ -1,7 +1,5 @@
 package org.mihalka.kocsikolcsonzo.model.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import org.mihalka.kocsikolcsonzo.model.enums.FelhasznaloTipusa;
 

@@ -2,9 +2,12 @@ package org.mihalka.kocsikolcsonzo.security;
 
 import org.mihalka.kocsikolcsonzo.model.entity.FelhasznaloAdatai;
 import org.mihalka.kocsikolcsonzo.model.enums.FelhasznaloTipusa;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Service;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -27,7 +30,7 @@ public class FelhasznaloAdatReszletek implements UserDetails {
      * Konstruktor, amely beállítja a betöltött felhasználót.
      * @param felhasznalo a {@link FelhasznaloAdatai} entitás, amelyet a Security használni fog
      */
-    public FelhasznaloAdatReszletek(FelhasznaloAdatai felhasznalo) {
+public FelhasznaloAdatReszletek(FelhasznaloAdatai felhasznalo) {
         this.felhasznalo = felhasznalo;
     }
 

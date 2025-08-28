@@ -7,8 +7,12 @@ import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatListazoDto;
 import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloAdatModositasDto;
 import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloProfilDto;
 import org.mihalka.kocsikolcsonzo.model.entity.FelhasznaloAdatai;
+import org.mihalka.kocsikolcsonzo.model.enums.FelhasznaloTipusa;
 import org.mihalka.kocsikolcsonzo.repository.FelhasznaloAdatokRepository;
+import org.mihalka.kocsikolcsonzo.security.FelhasznaloAdatReszletek;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +26,7 @@ public class FelhasznaloAdatService {
 
     private final FelhasznaloAdatokRepository felhasznaloAdatokRepository;
     private final PasswordEncoder passwordEncoder;
+
 
     @Autowired
     public FelhasznaloAdatService(FelhasznaloAdatokRepository felhasználóiAdatokRepository, PasswordEncoder passwordEncoder) {
@@ -56,12 +61,29 @@ public class FelhasznaloAdatService {
         FelhasznaloAdatai felhasznaloAdat = felhasznaloAdatokRepository.findById(id)
                 .orElseThrow(()->new EntityNotFoundException("nincs ilyen id-jú felhasználó"));
 
-        if(dto.getFelhasznaloNev() !=null) felhasznaloAdat.setFelhasznaloNev(dto.getFelhasznaloNev());
-        if(dto.getFelhasznaloTipusa() !=null) felhasznaloAdat.setFelhasznaloTipusa(dto.getFelhasznaloTipusa());
-        if(dto.getTeljesNev() !=null) felhasznaloAdat.setTeljesNev(dto.getTeljesNev());
-        if(dto.getAktivE() !=null) felhasznaloAdat.setAktivE(dto.getAktivE());
-        if(dto.getSikertelenBejelentkezes() !=null) felhasznaloAdat.setSikertelenBejelentkezes(dto.getSikertelenBejelentkezes());
-        if(dto.getTorlesIgeny() !=null) felhasznaloAdat.setTorlesIgeny(dto.getTorlesIgeny());
+        // A bejelentkezett felhasználó adatainak lekérése a SecurityContext-ből
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Object principal = authentication.getPrincipal();
+
+        // Ellenőrizzük, hogy a principal egy FelhasznaloAdatReszletek objektum-e
+        if (principal instanceof FelhasznaloAdatReszletek) {
+            FelhasznaloAdatReszletek bejelentkezettFelhasznalo = (FelhasznaloAdatReszletek) principal;
+
+            if (bejelentkezettFelhasznalo.getUserEntity().getFelhasznaloTipusa().equals(FelhasznaloTipusa.ADMIN)) {
+                if (dto.getFelhasznaloNev() != null) felhasznaloAdat.setFelhasznaloNev(dto.getFelhasznaloNev());
+                if (dto.getFelhasznaloTipusa() != null) felhasznaloAdat.setFelhasznaloTipusa(dto.getFelhasznaloTipusa());
+                if (dto.getTeljesNev() != null) felhasznaloAdat.setTeljesNev(dto.getTeljesNev());
+                if (dto.getAktivE() != null) felhasznaloAdat.setAktivE(dto.getAktivE());
+                if (dto.getSikertelenBejelentkezes() != null) felhasznaloAdat.setSikertelenBejelentkezes(dto.getSikertelenBejelentkezes());
+                if (dto.getTorlesIgeny() != null) felhasznaloAdat.setTorlesIgeny(dto.getTorlesIgeny());
+            } else {
+                if (dto.getTeljesNev() != null) felhasznaloAdat.setTeljesNev(dto.getTeljesNev());
+                if (dto.getTorlesIgeny() != null) felhasznaloAdat.setTorlesIgeny(dto.getTorlesIgeny());
+            }
+        } else {
+            // Kezelje az esetet, ha a felhasználó nem hitelesített (pl. dobjon kivételt)
+            throw new IllegalStateException("A felhasználó nincs hitelesítve vagy a hitelesítési objektum érvénytelen.");
+        }
 
         felhasznaloAdatokRepository.save(felhasznaloAdat);
     }
@@ -73,6 +95,8 @@ public class FelhasznaloAdatService {
         FelhasznaloProfilDto felhasznaloProfilDto =new FelhasznaloProfilDto(felhasznaloAdat);
         return felhasznaloProfilDto;
     }
+
+
 
 
 }
