@@ -8,6 +8,8 @@ import org.springframework.stereotype.Repository;
 import java.util.Collection;
 
 @Repository
-public interface KedvencAutoRepository extends JpaRepository<KedvencAutoTabla,Long> {
+public interface KedvencAutoRepository extends JpaRepository<KedvencAutoTabla, Long> {
+
+    // Kiválasztja az összes kedvenc autót egy adott felhasználóhoz ID alapján
     Collection<KedvencAutoTabla> findByFelhasznaloAdatai_FelhasznaloID(Long id);
 }
