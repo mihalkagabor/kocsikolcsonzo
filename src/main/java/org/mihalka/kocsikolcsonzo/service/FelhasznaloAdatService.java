@@ -12,10 +12,12 @@ import org.mihalka.kocsikolcsonzo.repository.FelhasznaloAdatokRepository;
 import org.mihalka.kocsikolcsonzo.security.FelhasznaloAdatReszletek;
 import org.mihalka.kocsikolcsonzo.util.EntityFinder;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Comparator;
 import java.util.List;
@@ -57,15 +59,38 @@ public class FelhasznaloAdatService {
                 .collect(Collectors.toList());
     }
 
-    public void felhasznaloAdatTorles(Long id){
+//    public void felhasznaloAdatTorles(Long id){
+//        FelhasznaloAdatai bejelentkezett = entityFinder.getFelhasznalo();
+//
+//        if(bejelentkezett.getFelhasznaloID().equals(id)){
+//            throw new IllegalStateException("Nem törölheted saját magad!");
+//        }
+//        if(!felhasznaloAdatokRepository.existsById(id)){
+//            throw new EntityNotFoundException("Nem található ilyen Id: " +id);
+//        }
+//        felhasznaloAdatokRepository.deleteById(id);
+//    }
+
+
+
+    public void felhasznaloAdatTorles(Long id) {
         FelhasznaloAdatai bejelentkezett = entityFinder.getFelhasznalo();
 
-        if(bejelentkezett.getFelhasznaloID().equals(id)){
-            throw new IllegalStateException("Nem törölheted saját magad!");
+        // Saját magát nem törölheti
+        if (bejelentkezett.getFelhasznaloID().equals(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Nem törölheted saját magad!"
+            );
         }
-        if(!felhasznaloAdatokRepository.existsById(id)){
-            throw new EntityNotFoundException("Nem található ilyen Id: " +id);
+
+        // Ha nem létezik a felhasználó
+        if (!felhasznaloAdatokRepository.existsById(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Nem található ilyen Id: " + id
+            );
         }
+
+        // Törlés
         felhasznaloAdatokRepository.deleteById(id);
     }
 

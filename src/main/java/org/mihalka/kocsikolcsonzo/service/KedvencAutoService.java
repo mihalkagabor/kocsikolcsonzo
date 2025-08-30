@@ -66,7 +66,7 @@ public class KedvencAutoService {
         if (dto.getEvjarat() != null) kedvencAuto.setEvjarat(dto.getEvjarat());
         if (dto.getSzin() != null) kedvencAuto.setSzin(dto.getSzin());
         if (dto.getUzemanyag() != null) kedvencAuto.setUzemanyag(Uzemanyag.valueOf(dto.getUzemanyag().toUpperCase()));
-        if (dto.getAutoTipus() != null) kedvencAuto.setAutoTipus(finder.getAutoTipus(dto.getAutoTipus()));
+        if (dto.getAutoTipusNev() != null) kedvencAuto.setAutoTipus(finder.getAutoTipusNevbol(dto.getAutoTipusNev()));
         if (dto.getFelhasznaloAdatai() != null) kedvencAuto.setFelhasznaloAdatai(finder.getFelhasznalo());
         kedvencAutoRepository.save(kedvencAuto);
     }

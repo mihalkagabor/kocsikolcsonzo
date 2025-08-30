@@ -13,6 +13,7 @@ public interface AutoTipusRepository extends JpaRepository<AutoTipusSzotar,Long>
     List<AutoTipusSzotar> findByMegnevezesContainingIgnoreCase(String megnevezes);
     List<AutoTipusSzotar> findByAutoMarkaAzonosito(Long automarkaId);
     Optional<AutoTipusSzotar> findByMegnevezesAndAutoMarka(String megnevezes, AutoMarkaSzotar autoMarka);
+    Optional<AutoTipusSzotar> findByMegnevezes(String megnevezes);
 
 }
 

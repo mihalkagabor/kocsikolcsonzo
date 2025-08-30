@@ -5,6 +5,7 @@ import org.mihalka.kocsikolcsonzo.model.entity.RefreshTokenEntity;
 import org.mihalka.kocsikolcsonzo.repository.RefreshTokenRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -40,7 +41,10 @@ public class RefreshTokenService {
      * @param user a felhasználó entitása
      * @return létrehozott RefreshTokenEntity
      */
+    @Transactional
     public RefreshTokenEntity createRefreshToken(FelhasznaloAdatai user) {
+        refreshTokenRepository.deleteByUser(user);
+
         RefreshTokenEntity refreshToken = new RefreshTokenEntity();
 
         refreshToken.setUser(user);
@@ -60,14 +64,6 @@ public class RefreshTokenService {
         return token.getExpiryDate().isBefore(Instant.now());
     }
 
-    /**
-     * Refresh token törlése egy felhasználóhoz tartozóan.
-     *
-     * @param user a felhasználó
-     */
-    public void deleteByUser(FelhasznaloAdatai user) {
-        refreshTokenRepository.deleteByUser(user);
-    }
 
     /**
      * Refresh token kikeresése adatbázisból.

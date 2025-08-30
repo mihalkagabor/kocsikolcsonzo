@@ -44,25 +44,6 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-//
-//@Bean
-//public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter, JwtAuthenticationEntryPoint authEntryPoint) throws Exception {
-//    http
-//            .cors(Customizer.withDefaults())
-//            .csrf(AbstractHttpConfigurer::disable)
-//            .exceptionHandling(exception -> exception
-//                    .authenticationEntryPoint(authEntryPoint)   // <<< ITT
-//            )
-//            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-//            .authorizeHttpRequests(auth -> auth
-//                    .requestMatchers("/api/auth/**").permitAll()
-//                    .requestMatchers("/api/felhasznalo_adat/keszites").permitAll()
-//                    .anyRequest().authenticated() // <-- Maradjon ez a szabály!
-//            )
-//            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-//
-//    return http.build();
-//}
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter, JwtAuthenticationEntryPoint authEntryPoint, CustomAuthenticationProvider customAuthProvider) throws Exception {
@@ -85,13 +66,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-
-//    @Bean
-//    public AuthenticationManager authenticationManager(HttpSecurity http, CustomAuthenticationProvider customAuthProvider) throws Exception {
-//        return http.getSharedObject(AuthenticationManagerBuilder.class)
-//                .authenticationProvider(customAuthProvider)
-//                .build();
-//    }
 
     @Bean
     public AuthenticationManager authenticationManager(CustomAuthenticationProvider customAuthProvider) {

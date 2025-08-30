@@ -60,6 +60,7 @@ public class AutoTipusService {
     public void autoTipusModositas(Long id, AutoTipusModositasDto dto){
         AutoTipusSzotar autoTipus = autoTipusRepository.findById(id)
                 .orElseThrow(()-> new EntityNotFoundException("Nincs ilyen Id-jú autó típus" ));
+        AutoMarkaSzotar autoMarka= finder.getAutoMarka(dto.getAutoMarka());
         if(dto.getMegnevezes() !=null) autoTipus.setMegnevezes(dto.getMegnevezes());
         if(dto.getAutoMarka() !=null) autoTipus.setAutoMarka(finder.getAutoMarka(dto.getAutoMarka()));
         autoTipusRepository.save(autoTipus);

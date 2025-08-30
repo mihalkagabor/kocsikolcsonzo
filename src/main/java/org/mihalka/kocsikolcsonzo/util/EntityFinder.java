@@ -42,6 +42,11 @@ public class EntityFinder {
                 .orElseThrow(() -> new EntityNotFoundException("Autótípus nem található id=" + id));
     }
 
+    public AutoTipusSzotar getAutoTipusNevbol(String nev) {
+        return autoTipusRepository.findByMegnevezes(nev)
+                .orElseThrow(() -> new EntityNotFoundException("Autótípus nem található név alapján="+nev));
+    }
+
     public FelhasznaloAdatai getFelhasznalo() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         Object principal = authentication.getPrincipal();

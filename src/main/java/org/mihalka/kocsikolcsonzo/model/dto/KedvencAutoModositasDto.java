@@ -8,7 +8,7 @@ public class KedvencAutoModositasDto {
     private Integer evjarat;
     private String szin;
     private String uzemanyag;
-    private Long autoTipus;
+    private String autoTipusNev;
     private Long felhasznaloAdatai;
 
 

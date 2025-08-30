@@ -120,6 +120,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
 import java.util.Optional;
@@ -197,6 +198,7 @@ public class AuthService {
      * Kijelentkezteti a felhasználót a refresh token törlésével.
      * @param refreshToken a törlendő refresh token
      */
+    @Transactional
     public void kijelentkezes(String refreshToken) {
         Optional<RefreshTokenEntity> tokenOpt = refreshTokenRepository.findByToken(refreshToken);
         tokenOpt.ifPresentOrElse(

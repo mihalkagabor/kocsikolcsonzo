@@ -22,5 +22,5 @@ flyway:
 app:
   jwt:
     secret: "EzEgyNagyonHosszúTitkosKulcsAminekLegalabb32ByteHosszaVan1234"
-    expirationMs: 3600000
+    expirationMs: 36000000
     refreshExpirationMs: 86400000

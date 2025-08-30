@@ -12,6 +12,7 @@ public class KedvencAutoListazasaDto {
     private String szin;
     private Uzemanyag uzemanyag;
     private String autoTipus;
+    private String autoGyarto;
 
 
     public KedvencAutoListazasaDto(KedvencAutoTabla entity){
@@ -20,5 +21,6 @@ public class KedvencAutoListazasaDto {
         this.szin= entity.getSzin();
         this.uzemanyag= entity.getUzemanyag();
         this.autoTipus=entity.getAutoTipus().getMegnevezes();
+        this.autoGyarto = entity.getAutoTipus().getAutoMarka().getMegnevezes();
     }
 }
