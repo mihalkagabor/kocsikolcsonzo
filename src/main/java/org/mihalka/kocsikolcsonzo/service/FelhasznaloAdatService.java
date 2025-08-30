@@ -9,16 +9,15 @@ import org.mihalka.kocsikolcsonzo.model.dto.FelhasznaloProfilDto;
 import org.mihalka.kocsikolcsonzo.model.entity.FelhasznaloAdatai;
 import org.mihalka.kocsikolcsonzo.model.enums.FelhasznaloTipusa;
 import org.mihalka.kocsikolcsonzo.repository.FelhasznaloAdatokRepository;
-import org.mihalka.kocsikolcsonzo.security.FelhasznaloAdatReszletek;
 import org.mihalka.kocsikolcsonzo.util.EntityFinder;
+import org.mihalka.kocsikolcsonzo.util.JelszoEllenorzo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -30,17 +29,29 @@ public class FelhasznaloAdatService {
     private final FelhasznaloAdatokRepository felhasznaloAdatokRepository;
     private final PasswordEncoder passwordEncoder;
     private final EntityFinder entityFinder;
+    private final JelszoEllenorzo jelszoEllenorzo;
 
 
     @Autowired
-    public FelhasznaloAdatService(FelhasznaloAdatokRepository felhasználóiAdatokRepository, PasswordEncoder passwordEncoder, EntityFinder entityFinder) {
-        this.felhasznaloAdatokRepository = felhasználóiAdatokRepository;
+    public FelhasznaloAdatService(FelhasznaloAdatokRepository felhasznaloAdatokRepository, PasswordEncoder passwordEncoder, EntityFinder entityFinder, JelszoEllenorzo jelszoEllenorzo) {
+        this.felhasznaloAdatokRepository = felhasznaloAdatokRepository;
         this.passwordEncoder = passwordEncoder;
         this.entityFinder = entityFinder;
+        this.jelszoEllenorzo = jelszoEllenorzo;
     }
 
     public void felhasznaloAdatLetrehozas(FelhasznaloAdatLetrehozasDTO dto){
-            Long felhasznalokSzama = felhasznaloAdatokRepository.count();
+        List<String> errors =new ArrayList<>();
+        List<String> passwordErrors = jelszoEllenorzo.PasswordValidate(dto.getJelszo());
+        if(!passwordErrors.isEmpty()){
+            errors.addAll(passwordErrors);
+        }
+        if(!errors.isEmpty()){
+            throw new IllegalArgumentException(String.join(" \n",errors));
+        }
+
+
+        Long felhasznalokSzama = felhasznaloAdatokRepository.count();
 
 
         FelhasznaloAdatai felhasznalo = new FelhasznaloAdatai(dto);
@@ -59,37 +70,21 @@ public class FelhasznaloAdatService {
                 .collect(Collectors.toList());
     }
 
-//    public void felhasznaloAdatTorles(Long id){
-//        FelhasznaloAdatai bejelentkezett = entityFinder.getFelhasznalo();
-//
-//        if(bejelentkezett.getFelhasznaloID().equals(id)){
-//            throw new IllegalStateException("Nem törölheted saját magad!");
-//        }
-//        if(!felhasznaloAdatokRepository.existsById(id)){
-//            throw new EntityNotFoundException("Nem található ilyen Id: " +id);
-//        }
-//        felhasznaloAdatokRepository.deleteById(id);
-//    }
-
-
 
     public void felhasznaloAdatTorles(Long id) {
         FelhasznaloAdatai bejelentkezett = entityFinder.getFelhasznalo();
-
         // Saját magát nem törölheti
         if (bejelentkezett.getFelhasznaloID().equals(id)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Nem törölheted saját magad!"
             );
         }
-
         // Ha nem létezik a felhasználó
         if (!felhasznaloAdatokRepository.existsById(id)) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "Nem található ilyen Id: " + id
             );
         }
-
         // Törlés
         felhasznaloAdatokRepository.deleteById(id);
     }
