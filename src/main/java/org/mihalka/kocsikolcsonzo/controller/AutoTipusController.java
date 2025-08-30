@@ -12,36 +12,51 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// AutoTipusController: kezeli az autó típusok CRUD műveleteit és keresést
 @RestController
 @RequestMapping("/api/auto_tipus")
 @AllArgsConstructor
 public class AutoTipusController {
+
+    // AutoTipusService: az autó típusok üzleti logikáját kezeli
     private final AutoTipusService autoTipusService;
 
+    // CREATE: új autó típus létrehozása
+    // DTO tartalmazza a típus nevét és kapcsolódó márkát
+    // Visszatér: létrehozott DTO + 201 Created, ha sikeres
     @PostMapping("/keszites")
     public ResponseEntity<AutoTipusListazasDto> autoTipusLetrehozas(@Valid @RequestBody AutoTipusLetrehozasDto dto){
         AutoTipusListazasDto responseDto = autoTipusService.autoTipusLetrehozas(dto);
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
-
     }
 
+    // READ: az összes autó típus lekérése
+    // Visszatér: lista DTO objektumokkal
     @GetMapping("/listazas")
     public ResponseEntity<List<AutoTipusListazasDto>> autoTipusListazas(){
         return ResponseEntity.ok(autoTipusService.autoTipusListazas());
     }
 
-
+    // DELETE: autó típus törlése ID alapján
+    // Visszatér: 204 No Content, ha sikeres
     @DeleteMapping("/torles/{id}")
     public ResponseEntity<Void> autoTipusTorles(@PathVariable Long id){
         autoTipusService.autoTipusTorles(id);
         return ResponseEntity.noContent().build();
     }
+
+    // UPDATE: meglévő autó típus módosítása ID alapján
+    // DTO tartalmazza a módosított adatokat
+    // Visszatér: 204 No Content, ha sikeres
     @PutMapping("/modositas/{id}")
     public ResponseEntity<Void> autoTipusModositas(@PathVariable Long id, @Valid @RequestBody AutoTipusModositasDto dto){
         autoTipusService.autoTipusModositas(id,dto);
         return ResponseEntity.noContent().build();
     }
 
+    // SEARCH: autó típus keresése név és/vagy márka ID alapján
+    // @RequestParam-ek opcionálisak, szűrési feltételnek felelnek meg
+    // Visszatér: lista DTO objektumokkal, amelyek megfelelnek a keresésnek
     @GetMapping("/kereses")
     public ResponseEntity<List<AutoTipusListazasDto>> autoTipusKereses(
             @RequestParam(required = false) String megnevezes,
@@ -50,6 +65,4 @@ public class AutoTipusController {
         List<AutoTipusListazasDto> eredmenyek = autoTipusService.autoTipusKereses(megnevezes, autoMarkaId);
         return ResponseEntity.ok(eredmenyek);
     }
-
-
 }
