@@ -6,12 +6,17 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.validator.constraints.UniqueElements;
 import org.mihalka.kocsikolcsonzo.model.dto.AutoMarkaLetrhozasDto;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * {@code AutoMarkaSzotar} az autó márkák adatait tárolja.
+ * <p>
+ * Minden márkához tartozhat több autótípus (OneToMany kapcsolat).
+ * </p>
+ */
 @Entity
 @Getter
 @Setter
@@ -19,24 +24,33 @@ import java.util.List;
 @NoArgsConstructor
 public class AutoMarkaSzotar {
 
+    // Auto-increment azonosító minden márkához
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="azonosito")
     private Long azonosito;
 
-    @NotBlank(message = "Nem lehet üres a megnevezés  mező")
+    // Márka neve (nem lehet üres)
+    @NotBlank(message = "Nem lehet üres a megnevezés mező")
     @Column(name = "megnevezes")
     private String megnevezes;
 
+    // Aktív-e státusz (nem lehet üres)
     @NotNull(message = "Nem lehet üres a mező")
     @Column(name = "engedelyezett_e")
     private Boolean engedelyezettE;
 
+    // Kapcsolat az autótípusokkal (OneToMany)
     @OneToMany(mappedBy = "autoMarka")
-    private List<AutoTipusSzotar> autoTipus=new ArrayList<>();
+    private List<AutoTipusSzotar> autoTipus = new ArrayList<>();
 
+    /**
+     * Konstruktor DTO alapján új AutoMarkaSzotar létrehozásához.
+     *
+     * @param dto AutoMarkaLetrhozasDto objektum
+     */
     public AutoMarkaSzotar(AutoMarkaLetrhozasDto dto){
-        this.megnevezes=dto.getMegnevezes();
-        this.engedelyezettE=dto.getEngedelyezettE();
+        this.megnevezes = dto.getMegnevezes();
+        this.engedelyezettE = dto.getEngedelyezettE();
     }
 }
