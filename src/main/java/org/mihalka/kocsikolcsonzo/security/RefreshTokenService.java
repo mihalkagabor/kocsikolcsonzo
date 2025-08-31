@@ -11,21 +11,12 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Szolgáltatás osztály Refresh Token kezelésére.
- *
- * Feladata:
- * - Új refresh token létrehozása a felhasználónak
- * - Token érvényességének ellenőrzése
- * - Token kikeresése adatbázisból
- * - Felhasználóhoz tartozó refresh tokenek törlése
+ * Refresh Token kezeléséért felelős szolgáltatás.
  */
 @Service
 public class RefreshTokenService {
 
-    /**
-     * Refresh token lejárati idő milliszekundumban.
-     * (application.yml: app.jwt.refreshExpirationMs)
-     */
+    // Refresh token élettartama (milliszekundumban) - application.yml-ben állítható
     @Value("${app.jwt.refreshExpirationMs}")
     private Long refreshTokenDurationMs;
 
@@ -36,17 +27,14 @@ public class RefreshTokenService {
     }
 
     /**
-     * Új refresh token létrehozása a felhasználónak.
-     *
-     * @param user a felhasználó entitása
-     * @return létrehozott RefreshTokenEntity
+     * Új refresh token létrehozása egy felhasználónak.
+     * Előtte törli a korábbi token(eke)t.
      */
     @Transactional
     public RefreshTokenEntity createRefreshToken(FelhasznaloAdatai user) {
         refreshTokenRepository.deleteByUser(user);
 
         RefreshTokenEntity refreshToken = new RefreshTokenEntity();
-
         refreshToken.setUser(user);
         refreshToken.setExpiryDate(Instant.now().plusMillis(refreshTokenDurationMs));
         refreshToken.setToken(UUID.randomUUID().toString());
@@ -55,22 +43,15 @@ public class RefreshTokenService {
     }
 
     /**
-     * Token érvényességének ellenőrzése.
-     *
-     * @param token RefreshTokenEntity
-     * @return true, ha lejárt
+     * Ellenőrzi, hogy a token lejárt-e.
      */
     public boolean isTokenExpired(RefreshTokenEntity token) {
         return token.getExpiryDate().isBefore(Instant.now());
     }
 
-
     /**
-     * Refresh token kikeresése adatbázisból.
-     *
-     * @param token refresh token érték
-     * @return megtalált RefreshTokenEntity
-     * @throws RuntimeException ha nem található
+     * Refresh token kikeresése az adatbázisból.
+     * Ha nem található, hibát dob.
      */
     public RefreshTokenEntity findByToken(String token) {
         return refreshTokenRepository.findByToken(token)

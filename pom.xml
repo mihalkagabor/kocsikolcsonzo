@@ -75,6 +75,11 @@
             <artifactId>lombok</artifactId>
             <scope>compile</scope>
         </dependency>
+        <dependency>
+            <groupId>commons-codec</groupId>
+            <artifactId>commons-codec</artifactId>
+            <version>1.16.0</version> <!-- vagy a legújabb -->
+        </dependency>
 
         <dependency>
             <groupId>io.jsonwebtoken</groupId>

@@ -26,4 +26,7 @@ public class FelhasznaloAdatModositasDto {
 
     // Jelzés, hogy törlésre van-e igény
     private Boolean torlesIgeny;
+
+    //Jelszó
+    private String jelszo;
 }

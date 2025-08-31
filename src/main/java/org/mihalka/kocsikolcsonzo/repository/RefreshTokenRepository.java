@@ -13,4 +13,5 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshTokenEntity
 
     // Törli az összes refresh tokent egy adott felhasználóhoz
     void deleteByUser(FelhasznaloAdatai felhasznalo);
+
 }

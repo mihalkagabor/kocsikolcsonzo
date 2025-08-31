@@ -33,6 +33,7 @@ public class SecurityConfig {
 
     // PasswordEncoder bean
     // BCrypt algoritmust használunk a jelszavak titkosításához és ellenőrzéséhez
+    //EZ egy jóval modernebb titkosítás, mint az Sha256, amit nem is ajánlott használni, ebben a keretrendszerben.
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

@@ -10,10 +10,13 @@ import java.io.IOException;
 
 @Component
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
+
+    // Ha a felhasználó nincs bejelentkezve, ezt hívja a Spring Security
     @Override
     public void commence(HttpServletRequest request,
                          HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
+        // 401-es hibát küldünk vissza
         response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized: Hibás bejelentkezési adatok");
     }
 }

@@ -24,44 +24,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         this.userDetailsService = userDetailsService;
     }
 
-//    @Override
-//    protected void doFilterInternal(
-//            HttpServletRequest request,
-//            HttpServletResponse response,
-//            FilterChain filterChain
-//    ) throws ServletException, IOException {
-//
-//        final String authHeader = request.getHeader("Authorization");
-//
-//        // Token nélküli kérés
-//        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-//            filterChain.doFilter(request, response);
-//            return;
-//        }
-//
-//        final String jwt = authHeader.substring(7); // "Bearer " után
-//        final String username = jwtService.extractUsername(jwt);
-//
-//        // Csak akkor állítjuk be, ha még nincs authentikáció
-//        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-//            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-//
-//            if (jwtService.isTokenValid(jwt, userDetails)) {
-//                UsernamePasswordAuthenticationToken authToken =
-//                        new UsernamePasswordAuthenticationToken(
-//                                userDetails,
-//                                null,
-//                                userDetails.getAuthorities()
-//                        );
-//
-//                SecurityContextHolder.getContext().setAuthentication(authToken);
-//            }
-//        }
-//
-//        // Továbbengedjük a láncban
-//        filterChain.doFilter(request, response);
-//    }
-
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -69,6 +31,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
+        // Egyes végpontokat kihagyunk a JWT ellenőrzés alól (pl. login, token frissítés, regisztráció)
         String path = request.getRequestURI();
         if (path.startsWith("/api/auth/login") ||
                 path.startsWith("/api/auth/refresh-token") ||
@@ -77,21 +40,27 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
+        // Authorization fejléc beolvasása
         final String authHeader = request.getHeader("Authorization");
 
+        // Ha nincs token, vagy nem "Bearer ..." formátumú → továbbengedjük a kérést
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
+        // A token kivágása a "Bearer " rész után
         final String jwt = authHeader.substring(7);
 
         try {
+            // Felhasználónév kiolvasása a tokenből
             final String username = jwtService.extractUsername(jwt);
 
+            // Ha van felhasználónév és még nincs bejelentkezve a SecurityContext-ben
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
+                // Ha a token érvényes, akkor beléptetjük a felhasználót
                 if (jwtService.isTokenValid(jwt, userDetails)) {
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(
@@ -100,18 +69,19 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     userDetails.getAuthorities()
                             );
 
+                    // Beállítjuk az authentikációt a SecurityContext-be
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
 
+            // Tovább engedjük a kérést a következő filterhez
             filterChain.doFilter(request, response);
 
         } catch (io.jsonwebtoken.ExpiredJwtException e) {
+            // Ha a token lejárt → 401 UNAUTHORIZED válasz
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.getWriter().write("JWT token expired");
             response.getWriter().flush();
         }
     }
-
-
 }
