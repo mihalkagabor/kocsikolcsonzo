@@ -14,29 +14,33 @@ import org.springframework.stereotype.Component;
 public class EntityFinder {
     private final KedvencAutoRepository kedvencAutoRepository;
     private final AutoTipusRepository autoTipusRepository;
-    private final FelhasznaloAdatokRepository felhasznaloAdatokRepository;
     private final AutoMarkaRepository autoMarkaRepository;
     private final AutoKepekRepository autoKepekRepository;
 
 
-    public FelhasznaloAdatai felhasznaloAzonositas(){
+    // Visszaadja az aktuálisan bejelentkezett felhasználó entitását
+    public FelhasznaloAdatai felhasznaloAzonositas() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         Object principal = authentication.getPrincipal();
-        FelhasznaloAdatReszletek bejelentkezettFelhasznalo=null;
+        FelhasznaloAdatReszletek bejelentkezettFelhasznalo = null;
 
         if (principal instanceof FelhasznaloAdatReszletek) {
             bejelentkezettFelhasznalo = (FelhasznaloAdatReszletek) principal;
         } else {
-            throw new IllegalStateException("A felhasználó nincs hitelesítve vagy a hitelesítési objektum érvénytelen.");
+            throw new IllegalStateException(
+                    "A felhasználó nincs hitelesítve vagy a hitelesítési objektum érvénytelen."
+            );
         }
         return bejelentkezettFelhasznalo.getUserEntity();
     }
 
+    // Entity keresési segédmetódusok ID alapján
     public KedvencAutoTabla getKedvencAuto(Long id) {
         return kedvencAutoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Kedvenc autó nem található id=" + id));
     }
 
+    //megkapjuk az autó típust az id alapján
     public AutoTipusSzotar getAutoTipus(Long id) {
         return autoTipusRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Autótípus nem található id=" + id));
@@ -44,29 +48,23 @@ public class EntityFinder {
 
     public AutoTipusSzotar getAutoTipusNevbol(String nev) {
         return autoTipusRepository.findByMegnevezes(nev)
-                .orElseThrow(() -> new EntityNotFoundException("Autótípus nem található név alapján="+nev));
+                .orElseThrow(() -> new EntityNotFoundException("Autótípus nem található név alapján=" + nev));
     }
 
     public FelhasznaloAdatai getFelhasznalo() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Object principal = authentication.getPrincipal();
-        FelhasznaloAdatReszletek bejelentkezettFelhasznalo=null;
-
-        if (principal instanceof FelhasznaloAdatReszletek) {
-            bejelentkezettFelhasznalo = (FelhasznaloAdatReszletek) principal;
-        } else {
-            throw new IllegalStateException("A felhasználó nincs hitelesítve vagy a hitelesítési objektum érvénytelen.");
-        }
-        return bejelentkezettFelhasznalo.getUserEntity();
+        // Ugyanaz, mint felhasznaloAzonositas(), de neveztük általános getternek
+        return felhasznaloAzonositas();
     }
 
+    //megkapjuk az autómárkát id alapján
     public AutoMarkaSzotar getAutoMarka(Long id) {
         return autoMarkaRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Felhasználó nem található id=" + id));
-    }
-    public AutoKepekTabla getAutoKep(Long id) {
-        return autoKepekRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Felhasználó nem található id=" + id));
+                .orElseThrow(() -> new EntityNotFoundException("Autómárka nem található id=" + id));
     }
 
+    // megkapjuk az autoképet az id alapján
+    public AutoKepekTabla getAutoKep(Long id) {
+        return autoKepekRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Autókép nem található id=" + id));
+    }
 }
