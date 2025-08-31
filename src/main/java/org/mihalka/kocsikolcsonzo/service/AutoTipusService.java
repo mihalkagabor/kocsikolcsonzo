@@ -16,6 +16,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Szolgáltatás osztály az autótípusok kezelésére.
+ */
 @Service
 @Transactional
 public class AutoTipusService {
@@ -28,11 +31,17 @@ public class AutoTipusService {
         this.finder = finder;
     }
 
-    public AutoTipusListazasDto autoTipusLetrehozas(AutoTipusLetrehozasDto dto){
+    /**
+     * Új autótípus létrehozása.
+     * Ha már létezik ugyanazzal a névvel és márkával, a meglévőt adja vissza.
+     */
+    public AutoTipusListazasDto autoTipusLetrehozas(AutoTipusLetrehozasDto dto) {
         AutoMarkaSzotar autoMarkaEntity = finder.getAutoMarka(dto.getAutoMarka());
 
-        Optional<AutoTipusSzotar> existingAutoTipus = autoTipusRepository.findByMegnevezesAndAutoMarka(dto.getMegnevezes(), autoMarkaEntity);
-        System.out.println(existingAutoTipus);
+        // Ellenőrizzük, hogy létezik-e már ilyen típus ugyanahhoz a márkához
+        Optional<AutoTipusSzotar> existingAutoTipus =
+                autoTipusRepository.findByMegnevezesAndAutoMarka(dto.getMegnevezes(), autoMarkaEntity);
+
         if (existingAutoTipus.isPresent()) {
             return new AutoTipusListazasDto(existingAutoTipus.get());
         }
@@ -42,47 +51,59 @@ public class AutoTipusService {
         return new AutoTipusListazasDto(autoTipusEntity);
     }
 
-    public List<AutoTipusListazasDto> autoTipusListazas(){
+    /**
+     * Autótípusok listázása név szerint rendezve.
+     */
+    public List<AutoTipusListazasDto> autoTipusListazas() {
         return autoTipusRepository.findAll().stream()
                 .sorted(Comparator.comparing(AutoTipusSzotar::getMegnevezes))
                 .map(AutoTipusListazasDto::new)
                 .toList();
     }
 
-    public void autoTipusTorles(Long id){
-        if(!autoTipusRepository.existsById(id)){
-            throw new EntityNotFoundException("Nem található ilyen ID: " +id);
+    /**
+     * Autótípus törlése ID alapján.
+     */
+    public void autoTipusTorles(Long id) {
+        if (!autoTipusRepository.existsById(id)) {
+            throw new EntityNotFoundException("Nem található ilyen ID: " + id);
         }
         autoTipusRepository.deleteById(id);
     }
 
-
-    public void autoTipusModositas(Long id, AutoTipusModositasDto dto){
+    /**
+     * Autótípus módosítása ID alapján.
+     */
+    public void autoTipusModositas(Long id, AutoTipusModositasDto dto) {
         AutoTipusSzotar autoTipus = autoTipusRepository.findById(id)
-                .orElseThrow(()-> new EntityNotFoundException("Nincs ilyen Id-jú autó típus" ));
-        AutoMarkaSzotar autoMarka= finder.getAutoMarka(dto.getAutoMarka());
-        if(dto.getMegnevezes() !=null) autoTipus.setMegnevezes(dto.getMegnevezes());
-        if(dto.getAutoMarka() !=null) autoTipus.setAutoMarka(finder.getAutoMarka(dto.getAutoMarka()));
+                .orElseThrow(() -> new EntityNotFoundException("Nincs ilyen ID-jú autó típus"));
+
+        if (dto.getMegnevezes() != null) autoTipus.setMegnevezes(dto.getMegnevezes());
+        if (dto.getAutoMarka() != null) {
+            AutoMarkaSzotar autoMarka = finder.getAutoMarka(dto.getAutoMarka());
+            autoTipus.setAutoMarka(autoMarka);
+        }
+
         autoTipusRepository.save(autoTipus);
     }
 
-    // A keresési logikát itt bővítettem az üzleti szabályok szerint.
+    /**
+     * Autótípus keresése név vagy márka alapján.
+     * - Ha van márka ID → azon belül listázza a típusokat
+     * - Ha van név (legalább 3 karakter) → név alapján keres
+     * - Ha egyik sincs → üres lista
+     */
     public List<AutoTipusListazasDto> autoTipusKereses(String megnevezes, Long autoMarkaId) {
         if (autoMarkaId != null) {
-            // Ha autoMarkaId van megadva, az alapján keresünk.
-            // A repository metódust feltételezzük, ami az ID alapján keres.
             return autoTipusRepository.findByAutoMarkaAzonosito(autoMarkaId).stream()
                     .map(AutoTipusListazasDto::new)
                     .toList();
         } else if (megnevezes != null && megnevezes.length() >= 3) {
-            // Ha megnevezés van megadva, és legalább 3 karakter, az alapján keresünk.
             return autoTipusRepository.findByMegnevezesContainingIgnoreCase(megnevezes).stream()
                     .map(AutoTipusListazasDto::new)
                     .toList();
         }
 
-        // Alapértelmezett eset: egyik keresési feltétel sem teljesül.
         return List.of();
     }
-
 }

@@ -65,7 +65,6 @@ public class JwtService {
                     .parseClaimsJws(token);
             return true;
         } catch (JwtException | IllegalArgumentException e) {
-            System.out.println("Érvénytelen JWT token: " + e.getMessage());
             return false;
         }
     }

@@ -14,6 +14,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Szolgáltatás osztály az autómárkák kezelésére.
+ */
 @Service
 @Transactional
 public class AutoMarkaService {
@@ -25,30 +28,44 @@ public class AutoMarkaService {
         this.autoMarkaRepository = autoMarkaRepository;
     }
 
-    public void autoMarkaLetrehozas(AutoMarkaLetrhozasDto dto){
-        AutoMarkaSzotar entity = new AutoMarkaSzotar (dto);
+    /**
+     * Új autómárka létrehozása.
+     */
+    public void autoMarkaLetrehozas(AutoMarkaLetrhozasDto dto) {
+        AutoMarkaSzotar entity = new AutoMarkaSzotar(dto);
         autoMarkaRepository.save(entity);
     }
 
-    public List<AutoMarkaListazasDto> autoMarkaListazas(){
+    /**
+     * Autómárkák listázása név szerint rendezve.
+     */
+    public List<AutoMarkaListazasDto> autoMarkaListazas() {
         return autoMarkaRepository.findAll().stream()
                 .sorted(Comparator.comparing(AutoMarkaSzotar::getMegnevezes))
                 .map(AutoMarkaListazasDto::new)
                 .collect(Collectors.toList());
     }
-    public void autoMarkaTorles(Long id){
-        if(!autoMarkaRepository.existsById(id)){
-            throw new EntityNotFoundException("Nem található ilyen ID: " +id);
+
+    /**
+     * Autómárka törlése ID alapján.
+     */
+    public void autoMarkaTorles(Long id) {
+        if (!autoMarkaRepository.existsById(id)) {
+            throw new EntityNotFoundException("Nem található ilyen ID: " + id);
         }
         autoMarkaRepository.deleteById(id);
     }
 
-    public void autoMarkaModositas(Long id, AutoMarkaModositasDto dto){
-        AutoMarkaSzotar autoMarka=autoMarkaRepository.findById(id)
-                .orElseThrow(()-> new EntityNotFoundException("Nincs ilyen automarka"+id));
+    /**
+     * Autómárka módosítása ID alapján.
+     */
+    public void autoMarkaModositas(Long id, AutoMarkaModositasDto dto) {
+        AutoMarkaSzotar autoMarka = autoMarkaRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Nincs ilyen autómárka: " + id));
 
-        if(dto.getMegnevezes()!=null)autoMarka.setMegnevezes(dto.getMegnevezes());
-        if(dto.getEngedelyezettE()!=null)autoMarka.setEngedelyezettE(dto.getEngedelyezettE());
+        if (dto.getMegnevezes() != null) autoMarka.setMegnevezes(dto.getMegnevezes());
+        if (dto.getEngedelyezettE() != null) autoMarka.setEngedelyezettE(dto.getEngedelyezettE());
+
         autoMarkaRepository.save(autoMarka);
     }
 }

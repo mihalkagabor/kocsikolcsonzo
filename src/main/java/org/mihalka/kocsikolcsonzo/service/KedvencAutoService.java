@@ -17,6 +17,9 @@ import org.springframework.stereotype.Service;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Szolgáltatás a felhasználó kedvenc autóinak kezelésére
+ */
 @Service
 @Transactional
 public class KedvencAutoService {
@@ -32,42 +35,57 @@ public class KedvencAutoService {
         this.entityFinder = entityFinder;
     }
 
+    /**
+     * Kedvenc autó létrehozása a bejelentkezett felhasználóhoz
+     */
     public KedvencAutoListazasaDto kedvencAutoLetrehozas(KedvencAutoLetrehozasDto dto){
-        AutoTipusSzotar autoTipus =finder.getAutoTipus(dto.getAutoTipus());
-        FelhasznaloAdatai felhasznaloAdatai=finder.getFelhasznalo();
+        AutoTipusSzotar autoTipus = finder.getAutoTipus(dto.getAutoTipus());
+        FelhasznaloAdatai felhasznaloAdatai = finder.getFelhasznalo();
 
-        KedvencAutoTabla kedvencAuto=new KedvencAutoTabla(dto,autoTipus,felhasznaloAdatai);
+        KedvencAutoTabla kedvencAuto = new KedvencAutoTabla(dto, autoTipus, felhasznaloAdatai);
         kedvencAutoRepository.save(kedvencAuto);
-        return  new KedvencAutoListazasaDto(kedvencAuto);
+
+        return new KedvencAutoListazasaDto(kedvencAuto);
     }
 
-    public List<KedvencAutoListazasaDto> kedvencAutoListazas ( ){
-        Long unt = entityFinder.getFelhasznalo().getFelhasznaloID();
+    /**
+     * Kedvenc autók listázása a bejelentkezett felhasználóhoz
+     */
+    public List<KedvencAutoListazasaDto> kedvencAutoListazas() {
+        Long felhasznaloId = entityFinder.getFelhasznalo().getFelhasznaloID();
 
-
-        return kedvencAutoRepository.findByFelhasznaloAdatai_FelhasznaloID(unt).stream()
+        return kedvencAutoRepository.findByFelhasznaloAdatai_FelhasznaloID(felhasznaloId).stream()
                 .sorted(Comparator.comparing(KedvencAutoTabla::getEvjarat))
                 .map(KedvencAutoListazasaDto::new)
                 .toList();
-
     }
 
+    /**
+     * Kedvenc autó törlése ID alapján
+     */
     public void kedvencAutoTorles(Long id){
         if(!kedvencAutoRepository.existsById(id)){
-            throw new EntityNotFoundException("Nem található ilyen Id: " +id);
+            throw new EntityNotFoundException("Nem található ilyen Id: " + id);
         }
         kedvencAutoRepository.deleteById(id);
     }
 
+    /**
+     * Kedvenc autó módosítása
+     */
     public void kedvencAutoModositas(Long id, KedvencAutoModositasDto dto){
-        KedvencAutoTabla kedvencAuto =kedvencAutoRepository.findById(id)
-                .orElseThrow(()-> new EntityNotFoundException("Kedvenc autó nem található"));
+        KedvencAutoTabla kedvencAuto = kedvencAutoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Kedvenc autó nem található"));
 
         if (dto.getEvjarat() != null) kedvencAuto.setEvjarat(dto.getEvjarat());
         if (dto.getSzin() != null) kedvencAuto.setSzin(dto.getSzin());
-        if (dto.getUzemanyag() != null) kedvencAuto.setUzemanyag(Uzemanyag.valueOf(dto.getUzemanyag().toUpperCase()));
-        if (dto.getAutoTipusNev() != null) kedvencAuto.setAutoTipus(finder.getAutoTipusNevbol(dto.getAutoTipusNev()));
-        if (dto.getFelhasznaloAdatai() != null) kedvencAuto.setFelhasznaloAdatai(finder.getFelhasznalo());
+        if (dto.getUzemanyag() != null)
+            kedvencAuto.setUzemanyag(Uzemanyag.valueOf(dto.getUzemanyag().toUpperCase()));
+        if (dto.getAutoTipusNev() != null)
+            kedvencAuto.setAutoTipus(finder.getAutoTipusNevbol(dto.getAutoTipusNev()));
+        if (dto.getFelhasznaloAdatai() != null)
+            kedvencAuto.setFelhasznaloAdatai(finder.getFelhasznalo());
+
         kedvencAutoRepository.save(kedvencAuto);
     }
 }
